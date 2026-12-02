@@ -1,0 +1,65 @@
+import webpush from 'web-push';
+
+const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT } = process.env;
+for (const [k, v] of Object.entries({ SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY })) {
+  if (!v) { console.error('missing env ' + k); process.exit(1); }
+}
+webpush.setVapidDetails(VAPID_SUBJECT || 'mailto:admin@example.com', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+
+const H = { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json' };
+const api = async (path, opts = {}) => {
+  const r = await fetch(SUPABASE_URL + '/rest/v1/' + path, { ...opts, headers: { ...H, ...(opts.headers || {}) } });
+  if (!r.ok) throw new Error(path + ' -> ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+};
+
+// "Today" in Africa/Cairo, at local midnight
+const cairoNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Cairo' }));
+const today = new Date(cairoNow.getFullYear(), cairoNow.getMonth(), cairoNow.getDate());
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+const reminders = await api('push_reminders?select=device_token,debt_id,name,installment,due_day');
+console.log('reminders:', reminders.length);
+
+for (const r of reminders) {
+  const day = Math.min(28, Math.max(1, Number(r.due_day) || 0));
+  if (!day) continue;
+  let due = new Date(today.getFullYear(), today.getMonth(), day);
+  if (due < today) due = new Date(today.getFullYear(), today.getMonth() + 1, day);
+  const diff = Math.round((due - today) / 864e5);
+  const stage = diff === 1 ? 'tomorrow' : diff === 0 ? 'today' : null;
+  if (!stage) continue;
+  const dueIso = iso(due);
+
+  const logged = await api(`push_log?select=id&device_token=eq.${encodeURIComponent(r.device_token)}&debt_id=eq.${encodeURIComponent(r.debt_id)}&due_date=eq.${dueIso}&stage=eq.${stage}`);
+  if (logged.length) { console.log('already sent', r.debt_id, stage, dueIso); continue; }
+
+  const subs = await api(`push_subscriptions?select=id,endpoint,p256dh,auth&device_token=eq.${encodeURIComponent(r.device_token)}`);
+  if (!subs.length) { console.log('no subs for device', r.device_token.slice(0, 8)); continue; }
+
+  const amt = Math.round(Number(r.installment) || 0).toLocaleString('en-US');
+  const body = stage === 'tomorrow'
+    ? `قسط «${r.name}» (${amt} جنيه) ميعاده بكرة`
+    : `قسط «${r.name}» (${amt} جنيه) ميعاده النهارده`;
+  const payload = JSON.stringify({ title: 'مصروفاتي 🌻', body, tag: `masr-${r.debt_id}-${dueIso}-${stage}` });
+
+  let anyOk = false;
+  for (const s of subs) {
+    try {
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload);
+      anyOk = true;
+      console.log('sent', r.debt_id, stage, '->', s.endpoint.slice(-12));
+    } catch (e) {
+      console.error('send failed', e.statusCode, e.message);
+      if (e.statusCode === 404 || e.statusCode === 410) {
+        await api(`push_subscriptions?id=eq.${s.id}`, { method: 'DELETE' }).catch(() => {});
+        console.log('removed dead subscription');
+      }
+    }
+  }
+  if (anyOk) {
+    await api('push_log', { method: 'POST', body: JSON.stringify({ device_token: r.device_token, debt_id: r.debt_id, due_date: dueIso, stage }) }).catch(e => console.error('log failed', e.message));
+  }
+}
+console.log('done');

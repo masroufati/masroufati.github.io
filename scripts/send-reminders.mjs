@@ -23,7 +23,7 @@ const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0
 const reminders = await api('push_reminders?select=device_token,debt_id,name,installment,due_day');
 console.log('reminders:', reminders.length);
 
-for (const r of reminders) {
+for (const r of (cairoNow.getHours() >= 7 ? reminders : [])) {
   const day = Math.min(28, Math.max(1, Number(r.due_day) || 0));
   if (!day) continue;
   let due = new Date(today.getFullYear(), today.getMonth(), day);

@@ -45,13 +45,18 @@ button.b.sm{padding:7px 12px;font-size:13px}
 .cat{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}.cat .l{width:96px}.cat .bar{flex:1;margin:0}.cat .p{width:40px;text-align:start;color:var(--ink2)}
 .stamp{display:flex;flex-direction:column;align-items:center;gap:5px;margin:36px 0 10px;color:#8a7226;opacity:.85}.stamp svg{width:52px;height:34px}.stamp span{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:15px;letter-spacing:2.5px}.topmono svg{width:38px;height:25px;display:block}.foot{text-align:center;color:var(--ink2);font-size:13px;margin:22px 0}
 .avatar{width:112px;height:112px;border-radius:50%;overflow:hidden;margin:2px auto 10px;border:3px solid #fff;box-shadow:0 2px 12px rgba(31,41,51,.16);background:#eef6f5;display:flex;align-items:center;justify-content:center}.avatar img{width:100%;height:100%;object-fit:cover}.phead{position:relative;margin:-22px -16px 12px;padding:16px 16px 18px;border-radius:14px 14px 0 0;background:linear-gradient(135deg,#0f766e,#7fb8b0 60%,#e6c76a);background-size:cover;background-position:center;color:#fff;min-height:250px;overflow:hidden;text-shadow:0 1px 4px rgba(0,0,0,.55)}.phead::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.05) 35%,rgba(0,0,0,.55));pointer-events:none}.phead>*{position:relative}.phead .mini{color:#fff!important}.phead .gld{color:#ffe08a!important}.cover{position:absolute;top:0;left:0;right:0;height:0}.camb{position:absolute;width:32px;height:32px;border-radius:50%;background:rgba(31,41,51,.62);display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0;cursor:pointer}.phead>.camb{position:absolute;top:10px;left:10px}.avwrap{position:relative;width:112px;margin:34px auto 10px}.avwrap .avatar{margin:0}.avwrap .camb{bottom:2px;right:2px}.topav img{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block;border:2px solid #fff;box-shadow:0 1px 6px rgba(31,41,51,.15)}
-.install{background:#fff8e1;border:1px solid #f1e2a6;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0;display:none}
+#installbar{position:fixed;bottom:0;inset-inline:0;z-index:8;background:#0f766e;color:#fff;display:none;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));font-size:13px;box-shadow:0 -2px 12px rgba(31,41,51,.2)}
+#installbar .ib-t{flex:1;line-height:1.5}
+#installbar button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:10px;padding:8px 14px;background:#fff;color:var(--teal);white-space:nowrap;cursor:pointer}
+body.hasib .tabs{bottom:var(--ibh,0px)}
+body.hasib main{padding-bottom:calc(90px + var(--ibh,0px))}
 </style>
 </head>
 <body>
 <div class="top"><div style="display:flex;align-items:center;gap:10px"><span class="topav" id="topav"></span><div><h1>Masroufati</h1><div class="mini" id="clk"></div></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><div class="mini" id="topname" style="font-weight:700;color:var(--teal)"></div><div style="display:flex;align-items:center;gap:6px"><small id="topfact"></small><button class="b g" id="lng" style="border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-weight:700" onclick="toggleLang()">EN</button></div></div></div>
 <main id="app"></main>
 <nav class="tabs" id="tabs"></nav>
+<div id="installbar"><div class="ib-t" id="ibt"></div><button id="ibb" onclick="doInstall()"></button></div>
 <script>
 const CATS=[['أكل وشرب','🍽️'],['مواصلات','🚌'],['البيت','🏠'],['فواتير وشحن','🧾'],['علاج','💊'],['حاجات تانية','🛍️']];
 const KEY='masroufati.v1';
@@ -166,7 +171,7 @@ const STAMP=`<div class="stamp"><svg viewBox="0 0 120 80" aria-label="HH"><defs>
 function registered(){return localStorage.getItem('masroufati.registered.v1')==='1'}
 function welcome(){return `<div class="card" style="margin:32px auto;max-width:520px"><h2>${T('أهلاً بيك في مصروفاتي')}</h2><div class="mini">${T('سجّل بياناتك عشان تبدأ استخدام التطبيق')}</div><form onsubmit="completeRegistration(event)"><label for="regname">${T('اسمك')}</label><input id="regname" name="name" autocomplete="name" required placeholder="${T('اكتب اسمك')}"><label for="regbirth">${T('تاريخ الميلاد')}</label><input id="regbirth" name="birth" type="date" required max="${(()=>{const y=new Date();y.setDate(y.getDate()-1);return y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0')})()}"><div class="mini" style="margin-top:10px">${T('بياناتك بتتحفظ على الموبايل ده بس.')}</div><button class="b" type="submit">${T('ابدأ استخدام التطبيق')}</button></form></div>`}
 function completeRegistration(e){e.preventDefault();const name=$('regname').value.trim(),birth=$('regbirth').value;if(!name||!birth){alert(T('لازم تكتب اسمك وتاريخ ميلادك للمتابعة.'));return}if(!validBirth(birth)){alert(T('تاريخ الميلاد لازم يكون قبل النهارده.'));return}S.profile.name=name;S.profile.alt=xlit(name);S.profile.birth=birth;save();try{localStorage.setItem('masroufati.registered.v1','1')}catch(err){alert(T('مش قادر أحفظ على الموبايل. تأكد إن التخزين مش ممتلي.'));return}render()}
-function render(){if(!registered()){document.querySelector('.top').style.display='none';$('tabs').style.display='none';$('app').innerHTML=welcome();document.documentElement.dir=S.lang==='en'?'ltr':'rtl';document.documentElement.lang=S.lang;return}document.querySelector('.top').style.display='';$('tabs').style.display='';const c=calc();document.documentElement.dir=S.lang==='en'?'ltr':'rtl';document.documentElement.lang=S.lang;const lb=$('lng');if(lb)lb.textContent=S.lang==='en'?'ع':'EN';const tn=$('topname');if(tn)tn.textContent=dn();$('topfact').textContent=c.avail?T('فاضل: ')+fmt(c.left):'';
+function render(){if(!registered()){document.querySelector('.top').style.display='none';$('tabs').style.display='none';$('app').innerHTML=welcome();document.documentElement.dir=S.lang==='en'?'ltr':'rtl';document.documentElement.lang=S.lang;renderIb();return}document.querySelector('.top').style.display='';$('tabs').style.display='';const c=calc();document.documentElement.dir=S.lang==='en'?'ltr':'rtl';document.documentElement.lang=S.lang;const lb=$('lng');if(lb)lb.textContent=S.lang==='en'?'ع':'EN';const tn=$('topname');if(tn)tn.textContent=dn();$('topfact').textContent=c.avail?T('فاضل: ')+fmt(c.left):'';renderIb();
 $('tabs').innerHTML=TABS.map(([k,i,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg>${T(l)}</button>`).join('');
 $('app').innerHTML={home,money,debts,goal,profile}[tab]()+(tab==='home'?STAMP:'');
 $('topav').innerHTML=S.profile.photo?'<img src="'+S.profile.photo+'" alt="">':'';
@@ -185,6 +190,19 @@ function addDebt(){const t=pa(draft.dt),n=val('dn');if(!t||!n){alert(T('اكتب
 function pay(id){S.debts=S.debts.map(d=>d.id===id?{...d,paid:Math.min(d.total,d.paid+d.installment)}:d);save();render()}
 function addSav(){const a=pa(draft.sa);if(!a){alert(T('اكتب المبلغ'));return}S.savings.push({id:uid(),amount:a,note:val('sn'),d:iso(today())});draft={};save();render()}
 render();tick();
+let deferredInstall=null;
+function isStandalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function isIos(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
+function renderIb(){const b=$('installbar');if(!b)return;const t=$('ibt'),btn=$('ibb');if(isStandalone()){b.style.display='none';document.body.classList.remove('hasib');document.documentElement.style.setProperty('--ibh','0px');return}
+const en=S.lang==='en';
+if(deferredInstall){t.textContent=en?'Install Masroufati on your phone for the full app experience':'\u062b\u0628\u0651\u062a \u0645\u0635\u0631\u0648\u0641\u0627\u062a\u064a \u0639\u0644\u0649 \u0645\u0648\u0628\u0627\u064a\u0644\u0643 \u0639\u0634\u0627\u0646 \u064a\u0641\u062a\u062d \u0632\u064a \u0623\u064a \u062a\u0637\u0628\u064a\u0642';btn.style.display='';btn.textContent=en?'Install':'\u062b\u0628\u0651\u062a'}
+else if(isIos()){t.textContent=en?'To install: tap Share in Safari, then "Add to Home Screen"':'\u0639\u0634\u0627\u0646 \u062a\u062b\u0628\u0651\u062a \u0627\u0644\u062a\u0637\u0628\u064a\u0642: \u0645\u0646 \u0632\u0631\u0627\u0631 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0629 \u0641\u064a \u0633\u0641\u0627\u0631\u064a \u0627\u062e\u062a\u0627\u0631 "Add to Home Screen"';btn.style.display='none'}
+else{t.textContent=en?'To install: open the browser menu and choose "Install app" / "Add to Home screen"':'\u0639\u0634\u0627\u0646 \u062a\u062b\u0628\u0651\u062a \u0627\u0644\u062a\u0637\u0628\u064a\u0642: \u0645\u0646 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u062a\u0635\u0641\u062d \u0627\u062e\u062a\u0627\u0631 "\u062a\u062b\u0628\u064a\u062a \u0627\u0644\u062a\u0637\u0628\u064a\u0642" \u0623\u0648 "Add to Home screen"';btn.style.display='none'}
+b.style.display='flex';document.body.classList.add('hasib');requestAnimationFrame(()=>document.documentElement.style.setProperty('--ibh',b.offsetHeight+'px'))}
+async function doInstall(){if(!deferredInstall)return;const e=deferredInstall;deferredInstall=null;e.prompt();try{await e.userChoice}catch(_){}renderIb()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;renderIb()});
+addEventListener('appinstalled',()=>{deferredInstall=null;renderIb()});
+if(matchMedia('(display-mode: standalone)').addEventListener)matchMedia('(display-mode: standalone)').addEventListener('change',renderIb);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>

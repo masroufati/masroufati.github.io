@@ -62,4 +62,25 @@ for (const r of reminders) {
     await api('push_log', { method: 'POST', body: JSON.stringify({ device_token: r.device_token, debt_id: r.debt_id, due_date: dueIso, stage }) }).catch(e => console.error('log failed', e.message));
   }
 }
+
+// Anonymous new-registration alert, owner devices only (no identifying data is stored or sent)
+try {
+  const st = (await api('reg_state?select=total,notified&id=eq.1'))[0];
+  if (st && Number(st.total) > Number(st.notified)) {
+    const n = Number(st.total) - Number(st.notified);
+    const osubs = await api('owner_push_subs?select=id,endpoint,p256dh,auth');
+    let ok = false;
+    for (const s of osubs) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: 'مصروفاتي 🌻', body: n === 1 ? 'مستخدم جديد سجّل في التطبيق' : n + ' مستخدمين جدد سجّلوا في التطبيق', tag: 'masr-newreg' }));
+        ok = true;
+      } catch (e) {
+        console.error('owner send failed', e.statusCode);
+        if (e.statusCode === 404 || e.statusCode === 410) await api('owner_push_subs?id=eq.' + s.id, { method: 'DELETE' }).catch(() => {});
+      }
+    }
+    if (ok) await api('reg_state?id=eq.1', { method: 'PATCH', body: JSON.stringify({ notified: st.total }) });
+    console.log('owner alert', ok ? 'sent' : 'not sent');
+  }
+} catch (e) { console.error('owner alert error', e.message); }
 console.log('done');

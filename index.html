@@ -194,7 +194,7 @@ function addSav(){const a=pa(draft.sa);if(!a){alert(T('اكتب المبلغ'));
 let deferredInstall=null;
 function isStandalone(){return ['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(m=>matchMedia('(display-mode: '+m+')').matches)||navigator.standalone===true||localStorage.getItem('masroufati.installed.v1')==='1'}
 function isIos(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
-function renderIb(){const b=$('installbar');if(!b)return;const t=$('ibt'),btn=$('ibb');if(isStandalone()){b.style.display='none';document.body.classList.remove('hasib');document.documentElement.style.setProperty('--ibh','0px');return}
+function renderIb(){const b=$('installbar');if(!b||isAdmin)return;const t=$('ibt'),btn=$('ibb');if(isStandalone()){b.style.display='none';document.body.classList.remove('hasib');document.documentElement.style.setProperty('--ibh','0px');return}
 const en=S.lang==='en';
 if(deferredInstall){t.textContent=en?'Install Masroufati on your phone for the full app experience':'\u062b\u0628\u0651\u062a \u0645\u0635\u0631\u0648\u0641\u0627\u062a\u064a \u0639\u0644\u0649 \u0645\u0648\u0628\u0627\u064a\u0644\u0643 \u0639\u0634\u0627\u0646 \u064a\u0641\u062a\u062d \u0632\u064a \u0623\u064a \u062a\u0637\u0628\u064a\u0642';btn.style.display='';btn.textContent=en?'Install':'\u062b\u0628\u0651\u062a'}
 else if(isIos()){t.textContent=en?'To install: tap Share in Safari, then "Add to Home Screen"':'\u0639\u0634\u0627\u0646 \u062a\u062b\u0628\u0651\u062a \u0627\u0644\u062a\u0637\u0628\u064a\u0642: \u0645\u0646 \u0632\u0631\u0627\u0631 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0629 \u0641\u064a \u0633\u0641\u0627\u0631\u064a \u0627\u062e\u062a\u0627\u0631 "Add to Home Screen"';btn.style.display='none'}

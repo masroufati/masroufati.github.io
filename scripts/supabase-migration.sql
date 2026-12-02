@@ -68,3 +68,4 @@ end $$;
 grant execute on function owner_push_set_prefs(text,boolean,boolean) to anon, authenticated;
 grant execute on function owner_push_get_prefs(text) to anon, authenticated;
 grant select, update on sugg_state to service_role;
+grant select on suggestions to service_role;

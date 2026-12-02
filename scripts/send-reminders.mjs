@@ -70,7 +70,7 @@ for (const r of (cairoNow.getHours() >= 7 ? reminders : [])) {
 for (const r of reminders.filter(x => String(x.debt_id).startsWith('daily:'))) {
   const hh = Number(String(r.debt_id).slice(6));
   const nowH = cairoNow.getHours();
-  if (!Number.isFinite(hh) || nowH < hh || nowH > hh + 3) { console.log('daily row', hh, 'not in window, cairo hour', nowH); continue; }
+  if (!Number.isFinite(hh) || nowH < hh || nowH > hh) { console.log('daily row', hh, 'not in window, cairo hour', nowH); continue; }
   const todayIso = iso(today);
   try {
     const logged = await api(`push_log?select=id&device_token=eq.${encodeURIComponent(r.device_token)}&debt_id=eq.daily&due_date=eq.${todayIso}&stage=eq.daily`);
@@ -91,14 +91,19 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('daily:'))) {
   } catch (e) { console.error('daily reminder error', e.message); }
 }
 
-// Adhkar: the device stores only zekr:<slot>:HH; the payload carries just the slot, the service worker picks the text
+// Adhkar: the device stores only zekr:<everyMin>:<fromH>:<toH>:<cap>; the payload carries just a slot kind, the service worker picks the text
 for (const r of reminders.filter(x => String(x.debt_id).startsWith('zekr:'))) {
-  const [, slot, h] = String(r.debt_id).split(':');
-  const hh = Number(h);
-  const nowH = cairoNow.getHours();
-  if (!['m', 'e', 'r'].includes(slot) || !Number.isFinite(hh) || nowH < hh || nowH > hh + 3) continue;
+  const [, ev, fh, th, cp] = String(r.debt_id).split(':');
+  const every = Math.max(30, Number(ev) || 60), from = Number(fh), to = Number(th), cap = Math.min(20, Number(cp) || 10);
+  if (!Number.isFinite(from) || !Number.isFinite(to)) continue;
+  const nowM = cairoNow.getHours() * 60 + cairoNow.getMinutes();
+  let idx = -1, n = 0;
+  for (let t = from * 60; t < to * 60 && n < cap; t += every, n++) if (nowM >= t && nowM < t + 20) { idx = n; break; }
+  if (idx < 0) continue;
   const todayIso = iso(today);
-  const lid = 'zekr-' + slot;
+  const lid = 'zekr-' + idx;
+  const hr = cairoNow.getHours();
+  const slot = hr < 11 ? 'm' : (hr >= 16 && hr < 20 ? 'e' : 'r');
   try {
     const logged = await api(`push_log?select=id&device_token=eq.${encodeURIComponent(r.device_token)}&debt_id=eq.${lid}&due_date=eq.${todayIso}&stage=eq.daily`);
     if (logged.length) continue;
@@ -106,13 +111,14 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('zekr:'))) {
     let anyOk = false;
     for (const s of subs) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ k: slot, tag: 'masr-zekr-' + slot + '-' + todayIso }));
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ k: slot, tag: 'masr-zekr-' + todayIso + '-' + idx }), { TTL: 900 });
         anyOk = true;
       } catch (e) {
         console.error('zekr send failed', e.statusCode);
         if (e.statusCode === 404 || e.statusCode === 410) await api(`push_subscriptions?id=eq.${s.id}`, { method: 'DELETE' }).catch(() => {});
       }
     }
+    console.log('zekr slot', idx, 'subs', subs.length, 'sent', anyOk);
     if (anyOk) await api('push_log', { method: 'POST', body: JSON.stringify({ device_token: r.device_token, debt_id: lid, due_date: todayIso, stage: 'daily' }) }).catch(e => console.error('log failed', e.message));
   } catch (e) { console.error('zekr error', e.message); }
 }

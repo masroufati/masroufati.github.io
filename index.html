@@ -49,7 +49,7 @@ button.b.sm{padding:7px 12px;font-size:13px}
 </style>
 </head>
 <body>
-<div class="top"><div style="display:flex;align-items:center;gap:10px"><span class="topav" id="topav"></span><span class="topmono"><svg viewBox="0 0 120 80" aria-label="HH"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcb54e"/><stop offset="1" stop-color="#8f6e1b"/></linearGradient></defs><g fill="none" stroke="url(#hg)" stroke-linecap="round"><ellipse cx="60" cy="40" rx="56" ry="35" stroke-width="1.1" opacity=".65"/><ellipse cx="60" cy="40" rx="49" ry="28" stroke-width=".5" opacity=".4"/><g stroke-width="5"><path d="M37 18L31 62M55 18L49 62"/><path d="M71 18L65 62M89 18L83 62"/></g><path d="M28 45C45 35 58 51 74 40C85 32 96 32 102 28" stroke-width="2.6"/></g></svg></span><div><h1>Masroufati</h1><div class="mini" id="clk"></div></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><div class="mini" id="topname" style="font-weight:700;color:var(--teal)"></div><div style="display:flex;align-items:center;gap:6px"><small id="topfact"></small><button class="b g" id="lng" style="border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-weight:700" onclick="toggleLang()">EN</button></div></div></div>
+<div class="top"><div style="display:flex;align-items:center;gap:10px"><span class="topav" id="topav"></span><div><h1>Masroufati</h1><div class="mini" id="clk"></div></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><div class="mini" id="topname" style="font-weight:700;color:var(--teal)"></div><div style="display:flex;align-items:center;gap:6px"><small id="topfact"></small><button class="b g" id="lng" style="border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-weight:700" onclick="toggleLang()">EN</button></div></div></div>
 <main id="app"></main>
 <nav class="tabs" id="tabs"></nav>
 <script>
@@ -96,7 +96,7 @@ const AL={'ا':'a','أ':'a','إ':'e','آ':'a','ء':'','ئ':'e','ؤ':'o','ب':'b'
 const LA=[['sh','ش'],['kh','خ'],['gh','غ'],['th','ث'],['ch','تش'],['ou','و'],['oo','و'],['ee','ي'],['aa','ا'],['a','ا'],['b','ب'],['c','ك'],['d','د'],['e','ي'],['f','ف'],['g','ج'],['h','ه'],['i','ي'],['j','ج'],['k','ك'],['l','ل'],['m','م'],['n','ن'],['o','و'],['p','ب'],['q','ق'],['r','ر'],['s','س'],['t','ت'],['u','و'],['v','ف'],['w','و'],['x','كس'],['y','ي'],['z','ز']];
 const isAr=t=>/[\u0600-\u06FF]/.test(t||'');
 function xlit(n){n=(n||'').trim();if(!n)return'';const ar=isAr(n);return n.split(/\s+/).map(w=>{if(ar){if(ND[w])return ND[w];const r=[...w.replace(/[\u064B-\u0652]/g,'')].map(ch=>AL[ch]!=null?AL[ch]:ch).join('');return r.charAt(0).toUpperCase()+r.slice(1)}else{const lw=w.toLowerCase();if(NDR[lw])return NDR[lw];let o='',i=0;while(i<lw.length){let m=LA.find(p=>lw.startsWith(p[0],i));if(m){o+=m[1];i+=m[0].length}else{o+=lw[i];i++}}return o}}).join(' ')}
-function dn(){const p=S.profile,n=p.name||'';if(!n)return'';const wantAr=S.lang!=='en';return isAr(n)===wantAr?n:(p.alt||xlit(n)||n)}
+function dn(){const p=S.profile,n=p.name||'';if(!n)return'';const wantAr=S.lang!=='en';return isAr(n)===wantAr?n:(xlit(n)||n)}
 function nameChg(v){S.profile.name=v;S.profile.alt=xlit(v);save();const a=$('pa');if(a)a.value=S.profile.alt;const tn=$('topname');if(tn)tn.textContent=dn()}
 function bind(id,fn){const e=$(id);if(e)e.oninput=()=>fn(e.value)}
 function money(){const c=calc();return `
@@ -144,7 +144,7 @@ ${bi?`<div class="mini">${new Date(p.birth+'T00:00:00').toLocaleDateString(LOC()
 </div>
 <div class="card"><h2>${T('بياناتك')}</h2>
 <label for="pn">${T('الاسم')}</label><input id="pn" value="${esc(p.name)}">
-<label for="pa">${T('الاسم بالإنجليزي / بالعربي (بيتكتب لوحده، تقدر تصححه)')}</label><input id="pa" value="${esc(p.alt||xlit(p.name))}">
+
 <label for="pb">${T('تاريخ الميلاد')}</label><input type="date" id="pb" value="${esc(p.birth)}" max="${(()=>{const y=new Date();y.setDate(y.getDate()-1);return y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0')})()}" onchange="if(!validBirth(this.value)){alert(T('تاريخ الميلاد لازم يكون قبل النهارده.'));render();return}S.profile.birth=this.value;save();render()">
 ${p.photo?`<button class="b g" onclick="ask('pd',()=>{S.profile.photo=''})">${confirmKey==='pd'?T('متأكد؟'):T('امسح الصورة')}</button>`:''}
 ${p.cover?`<button class="b g" onclick="ask('pcd',()=>{S.profile.cover=''})">${confirmKey==='pcd'?T('متأكد؟'):T('امسح الغلاف')}</button>`:''}
@@ -170,7 +170,7 @@ function render(){if(!registered()){document.querySelector('.top').style.display
 $('tabs').innerHTML=TABS.map(([k,i,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg>${T(l)}</button>`).join('');
 $('app').innerHTML={home,money,debts,goal,profile}[tab]()+(tab==='home'?STAMP:'');
 $('topav').innerHTML=S.profile.photo?'<img src="'+S.profile.photo+'" alt="">':'';
-bind('sal',v=>{S.salary=v;save();render2()});bind('op',v=>{S.opening=v;save();render2()});bind('wd',v=>{S.wd=v;save();upd()});bind('od',v=>{S.od=v;save();upd()});bind('wkd',v=>{S.wDays=v;save();upd()});bind('ofd',v=>{S.oDays=v;save();upd()});bind('gn',v=>{S.goalName=v;save()});bind('pn',nameChg);bind('pa',v=>{S.profile.alt=v;save();const tn=$('topname');if(tn)tn.textContent=dn()});bind('gt',v=>{S.goalText=v;save();upd()});
+bind('sal',v=>{S.salary=v;save();render2()});bind('op',v=>{S.opening=v;save();render2()});bind('wd',v=>{S.wd=v;save();upd()});bind('od',v=>{S.od=v;save();upd()});bind('wkd',v=>{S.wDays=v;save();upd()});bind('ofd',v=>{S.oDays=v;save();upd()});bind('gn',v=>{S.goalName=v;save()});bind('pn',nameChg);bind('gt',v=>{S.goalText=v;save();upd()});
 }
 function upd(){$('topfact').textContent=calc().avail?T('فاضل: ')+fmt(calc().left):'';const p=$('plan');if(p)p.innerHTML=planHtml()}
 function render2(){upd()}

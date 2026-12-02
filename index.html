@@ -229,8 +229,8 @@ ${bi?`<div class="mini">${new Date(p.birth+'T00:00:00').toLocaleDateString(LOC()
 <div class="card"><h2>${T('بياناتك')}</h2>
 <label for="pn">${T('الاسم')}</label><input id="pn" value="${esc(p.name)}">
 
-<label for="pcountry">${T('الدولة')}</label><select id="pcountry" onchange="S.profile.country=this.value;if(CCUR[this.value]){S.cur=CCUR[this.value];delete S.goalCur}save();render()">${countryOpts(p.country||'')}</select>
 <label for="pb">${T('تاريخ الميلاد')}</label><input type="date" id="pb" value="${esc(p.birth)}" max="${(()=>{const y=new Date();y.setDate(y.getDate()-1);return y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0')})()}" onchange="if(!validBirth(this.value)){alert(T('تاريخ الميلاد لازم يكون قبل النهارده.'));render();return}S.profile.birth=this.value;save();render()">
+<label for="pcountry">${T('الدولة')}</label><select id="pcountry" onchange="S.profile.country=this.value;if(CCUR[this.value]){S.cur=CCUR[this.value];delete S.goalCur}save();render()">${countryOpts(p.country||'')}</select>
 <input type="file" id="pc" accept="image/*" style="display:none" onchange="setCover(this)">
 <input type="file" id="pf" accept="image/*" style="display:none" onchange="setPhoto(this)">
 </div>

@@ -170,7 +170,7 @@ const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1
 const SUBS={'فواتير وشحن':['فاتورة كهربا','فاتورة غاز','فاتورة مياه','شحن رصيد','باقة موبايل','إنترنت منزلي']};
 const TABS=[['home','','الرئيسية'],['money','','المصاريف'],['debts','','الديون'],['goal','','الادخار'],['profile','','البروفايل']];
 IC.counter='<path d="M5 20V10M12 20V4M19 20v-7"/>';
-function tabsList(){return localStorage.getItem('masroufati.showCounter.v1')==='1'?TABS.concat([['counter','','العداد']]):TABS}
+function tabsList(){return localStorage.getItem('masroufati.showCounter.v1')==='1'?TABS.concat([['counter','','أدمن']]):TABS}
 function counterPage(){return counterCard()||home()}
 const STAMP=`<div class="stamp"><svg viewBox="0 0 120 80" aria-label="HH"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcb54e"/><stop offset="1" stop-color="#8f6e1b"/></linearGradient></defs><g fill="none" stroke="url(#hg)" stroke-linecap="round"><ellipse cx="60" cy="40" rx="56" ry="35" stroke-width="1.1" opacity=".65"/><ellipse cx="60" cy="40" rx="49" ry="28" stroke-width=".5" opacity=".4"/><g stroke-width="5"><path d="M37 18L31 62M55 18L49 62"/><path d="M71 18L65 62M89 18L83 62"/></g><path d="M28 45C45 35 58 51 74 40C85 32 96 32 102 28" stroke-width="2.6"/></g></svg></div>`;
 function registered(){return localStorage.getItem('masroufati.registered.v1')==='1'}
@@ -199,7 +199,7 @@ function isStandalone(){return ['standalone','fullscreen','minimal-ui','window-c
 function isIos(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
 function renderIb(){const b=$('installbar');if(!b||isAdmin)return;const t=$('ibt'),btn=$('ibb');if(isStandalone()){b.style.display='none';document.body.classList.remove('hasib');document.documentElement.style.setProperty('--ibh','0px');return}
 const en=S.lang==='en';
-if(deferredInstall){t.textContent=en?'Install Masroufati on your phone for the full app experience':'\u062b\u0628\u0651\u062a \u0645\u0635\u0631\u0648\u0641\u0627\u062a\u064a \u0639\u0644\u0649 \u0645\u0648\u0628\u0627\u064a\u0644\u0643 \u0639\u0634\u0627\u0646 \u064a\u0641\u062a\u062d \u0632\u064a \u0623\u064a \u062a\u0637\u0628\u064a\u0642';btn.style.display='';btn.textContent=en?'Install':'\u062b\u0628\u0651\u062a'}
+if(deferredInstall){t.textContent=en?'Install Masroufati on your phone for the full app experience':'';btn.style.display='';btn.textContent=en?'Install':'\u062b\u0628\u0651\u062a'}
 else if(isIos()){t.textContent=en?'To install: tap Share in Safari, then "Add to Home Screen"':'\u0639\u0634\u0627\u0646 \u062a\u062b\u0628\u0651\u062a \u0627\u0644\u062a\u0637\u0628\u064a\u0642: \u0645\u0646 \u0632\u0631\u0627\u0631 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0629 \u0641\u064a \u0633\u0641\u0627\u0631\u064a \u0627\u062e\u062a\u0627\u0631 "Add to Home Screen"';btn.style.display='none'}
 else{t.textContent=en?'To install: open the browser menu and choose "Install app" / "Add to Home screen"':'\u0639\u0634\u0627\u0646 \u062a\u062b\u0628\u0651\u062a \u0627\u0644\u062a\u0637\u0628\u064a\u0642: \u0645\u0646 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u062a\u0635\u0641\u062d \u0627\u062e\u062a\u0627\u0631 "\u062a\u062b\u0628\u064a\u062a \u0627\u0644\u062a\u0637\u0628\u064a\u0642" \u0623\u0648 "Add to Home screen"';btn.style.display='none'}
 b.style.display='flex';document.body.classList.add('hasib');requestAnimationFrame(()=>document.documentElement.style.setProperty('--ibh',b.offsetHeight+'px'))}
@@ -215,7 +215,6 @@ const isAdmin=new URLSearchParams(location.search).get('admin')==='976mkSgJmj3z8
 if(isAdmin){try{localStorage.setItem(COUNTER_FLAG,'1')}catch(_){}history.replaceState(null,'',location.pathname)}
 function counterCard(){if(localStorage.getItem(COUNTER_FLAG)!=='1')return '';return `<div class="card" id="counterCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">${T('عداد التطبيق')} 🌻</h2></div><div class="sum"><div><small>${T('اللي سجّلوا')}</small><b id="counterRegs">…</b></div><div><small>${T('اللي ثبّتوا التطبيق')}</small><b id="counterInstalls">…</b></div></div><div class="note">${T('الأرقام دي مجهولة تماماً، مفيهاش أسماء ولا أي بيانات.')}</div></div>`}
 async function loadCounter(){if(localStorage.getItem(COUNTER_FLAG)!=='1')return;for(const [key,id] of [['regs','counterRegs'],['installs','counterInstalls']]){try{const j=await(await fetch('https://abacus.jasoncameron.dev/get/'+ANS+'/'+key)).json();const e=$(id);if(e)e.textContent=typeof j.value==='number'?j.value:'-'}catch(_){const e=$(id);if(e)e.textContent='-'}}}
-function hideCounter(){localStorage.removeItem(COUNTER_FLAG);tab='home';render()}
 if(isAdmin){if(registered()){render();tick()}else{location.replace(location.pathname)}}else{addEventListener('load',()=>{try{if(registered())countOnce('masroufati.counted.reg.v1','regs');if(localStorage.getItem('masroufati.installed.v1')==='1')countOnce('masroufati.counted.inst.v1','installs')}catch(_){}});render();tick()}
 </script>
 </body>

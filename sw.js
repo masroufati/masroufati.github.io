@@ -1,10 +1,12 @@
-const C='masroufati-v151';
+const C='masroufati-v152';
 const A=['./','./index.html','./manifest.webmanifest','./kufi-Regular.woff','./kufi-Bold.woff','./18-h192q.png','./19-h512q.png','./supabase.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const c2=r.clone();caches.open(C).then(c=>c.put(e.request,c2));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));});
+const ADH={m:['أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ.','اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.','بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.','حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.','سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.'],e:['أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ.','اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ.','بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.','حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.','سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.'],r:['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ.','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.','أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.','اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ.','سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ.','لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.']};
+const ADT={m:'أذكار الصباح 🕌',e:'أذكار المساء 🕌',r:'ذكر 🕌'};
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){}
-const title=d.title||'مصروفاتي 🌻',body=d.body||'';
+let title=d.title||'مصروفاتي 🌻',body=d.body||'';if(d.k&&ADH[d.k]){const L=ADH[d.k];title=ADT[d.k];body=L[Math.floor(Math.random()*L.length)]}
 e.waitUntil(self.registration.showNotification(title,{body,tag:d.tag||'masroufati-reminder',icon:'./19-h512q.png',badge:'./18-h192q.png',dir:'rtl',lang:'ar',data:{url:d.url||'./index.html'}}));});
 self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||'./index.html';
 e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l){if('focus' in c)return c.focus()}return clients.openWindow(u)}));});

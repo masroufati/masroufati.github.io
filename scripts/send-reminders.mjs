@@ -25,7 +25,7 @@ const reminders = await api('push_reminders?select=device_token,debt_id,name,ins
 console.log('reminders:', reminders.length);
 
 for (const r of (cairoNow.getHours() >= 7 ? reminders : [])) {
-  if (String(r.debt_id).startsWith('daily:')) continue;
+  if (String(r.debt_id).startsWith('daily:') || String(r.debt_id).startsWith('zekr:')) continue;
   const day = Math.min(28, Math.max(1, Number(r.due_day) || 0));
   if (!day) continue;
   let due = new Date(today.getFullYear(), today.getMonth(), day);
@@ -88,6 +88,32 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('daily:'))) {
     }
     if (anyOk) await api('push_log', { method: 'POST', body: JSON.stringify({ device_token: r.device_token, debt_id: 'daily', due_date: todayIso, stage: 'daily' }) }).catch(e => console.error('log failed', e.message));
   } catch (e) { console.error('daily reminder error', e.message); }
+}
+
+// Adhkar: the device stores only zekr:<slot>:HH; the payload carries just the slot, the service worker picks the text
+for (const r of reminders.filter(x => String(x.debt_id).startsWith('zekr:'))) {
+  const [, slot, h] = String(r.debt_id).split(':');
+  const hh = Number(h);
+  const nowH = cairoNow.getHours();
+  if (!['m', 'e', 'r'].includes(slot) || !Number.isFinite(hh) || nowH < hh || nowH > hh + 3) continue;
+  const todayIso = iso(today);
+  const lid = 'zekr-' + slot;
+  try {
+    const logged = await api(`push_log?select=id&device_token=eq.${encodeURIComponent(r.device_token)}&debt_id=eq.${lid}&due_date=eq.${todayIso}&stage=eq.daily`);
+    if (logged.length) continue;
+    const subs = await api(`push_subscriptions?select=id,endpoint,p256dh,auth&device_token=eq.${encodeURIComponent(r.device_token)}`);
+    let anyOk = false;
+    for (const s of subs) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ k: slot, tag: 'masr-zekr-' + slot + '-' + todayIso }));
+        anyOk = true;
+      } catch (e) {
+        console.error('zekr send failed', e.statusCode);
+        if (e.statusCode === 404 || e.statusCode === 410) await api(`push_subscriptions?id=eq.${s.id}`, { method: 'DELETE' }).catch(() => {});
+      }
+    }
+    if (anyOk) await api('push_log', { method: 'POST', body: JSON.stringify({ device_token: r.device_token, debt_id: lid, due_date: todayIso, stage: 'daily' }) }).catch(e => console.error('log failed', e.message));
+  } catch (e) { console.error('zekr error', e.message); }
 }
 
 // Anonymous new-registration alert, owner devices that enabled "new user" (no identifying data is stored or sent)

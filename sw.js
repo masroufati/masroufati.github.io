@@ -1,4 +1,4 @@
-const C='masroufati-v103';
+const C='masroufati-v104';
 const A=['./','./index.html','./manifest.webmanifest','./kufi-Regular.woff','./kufi-Bold.woff','./18-h192q.png','./19-h512q.png','./supabase.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
@@ -8,3 +8,5 @@ const title=d.title||'مصروفاتي 🌻',body=d.body||'';
 e.waitUntil(self.registration.showNotification(title,{body,tag:d.tag||'masroufati-reminder',icon:'./19-h512q.png',badge:'./18-h192q.png',dir:'rtl',lang:'ar',data:{url:d.url||'./index.html'}}));});
 self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||'./index.html';
 e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l){if('focus' in c)return c.focus()}return clients.openWindow(u)}));});
+
+self.addEventListener('periodicsync',e=>{if(e.tag==='daily-left')e.waitUntil((async()=>{try{const db=await new Promise((res,rej)=>{const r=indexedDB.open('masroufati-rc',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej()});const o=await new Promise(res=>{const q=db.transaction('p').objectStore('p').get('daily');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)});if(!o||!o.on)return;const t=new Date(),k=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');const ex=await self.registration.getNotifications({tag:'masroufati-daily'});if(ex.length&&o.shown===k)return;const a=new Date(o.d+'T00:00:00'),b=new Date(k+'T00:00:00'),gone=Math.round((b-a)/864e5),end=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();if(t.getMonth()!==a.getMonth())return;const n=Math.max(1,o.n-gone),v=Math.round(Math.max(0,o.left)/n).toLocaleString('en-US')+' '+o.cn;const en=o.lang==='en';await self.registration.showNotification(en?'Masroufati 🌻':'مصروفاتي 🌻',{body:en?'You can spend about '+v+' today.':'تقدر تصرف النهارده حوالي '+v+'.',tag:'masroufati-daily',icon:'./19-h512q.png',badge:'./18-h192q.png',dir:en?'ltr':'rtl',data:{url:'./index.html'}})}catch(_){}})())});

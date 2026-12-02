@@ -644,6 +644,7 @@ const now=Date.now();if(!force){const last=Number(localStorage.getItem(PUSHSYNC)
 const rows=S.debts.filter(d=>d.due&&d.paid<d.total).map(d=>({device_token:dtok(),debt_id:String(d.id),name:String(d.name||'').slice(0,120),installment:d.installment||0,due_day:Math.min(28,Math.max(1,Number(d.due)||0))}));if(S.dr&&S.dr.on)rows.push({device_token:dtok(),debt_id:'daily:'+Math.min(23,Math.max(0,Number(S.dr.h)||20)),name:'',installment:0,due_day:1});if(S.wk&&S.wk.on)rows.push({device_token:dtok(),debt_id:'week:18',name:'',installment:0,due_day:1});if(S.az&&S.az.on){const c=azCfg();rows.push({device_token:dtok(),debt_id:'zekr:'+c.every+':'+c.from+':'+c.to+':'+c.cap,name:'',installment:0,due_day:1})}
 const r=await supa.rpc('push_set_reminders',{p_token:dtok(),p_rows:rows});if(r.error)throw r.error
 try{localStorage.setItem(PUSHSYNC,String(now));localStorage.removeItem('masroufati.syncErr')}catch(_){}}catch(e){try{localStorage.setItem('masroufati.syncErr',String((e&&e.message)||e).slice(0,80))}catch(_){}}}
+setTimeout(()=>{try{const q=new URLSearchParams(location.search).get('go');if(q&&registered()&&tabsList().some(t=>t[0]===q)){tab=q;render()}}catch(_){}},400);
 function syncBoot(){try{syncPushReminders(true)}catch(_){}}
 setTimeout(syncBoot,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPushReminders(false)});
 Object.assign(EN,{'يوم التسجيل':'Day of the month'});

@@ -164,6 +164,7 @@ function T(s){if(S.lang!=="en")return s;const t=EN[s.trim()];return t==null?s:s.
 const LOC=()=>S.lang==="en"?"en-GB":"ar-EG";
 let S={salary:'',opening:'',anchor:'',wd:'',od:'',expenses:[],debts:[],goalName:'هدفي',goalText:'',savings:[],lang:'ar',wDays:'',oDays:'',profile:{name:'Hossam Hassan',birth:'1994-02-04',photo:'',cover:''}};
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)S=Object.assign(S,x)}catch(e){}
+try{const HB=['فاتورة كهربا','فاتورة غاز','فاتورة مياه'];for(const L of [S.expenses,S.quick,S.recur])(L||[]).forEach(e=>{const k=e.category!==undefined?'category':'cat';if(e[k]==='فواتير وشحن'&&HB.includes(e.label))e[k]='البيت'})}catch(e){}
 S.profile=Object.assign({name:'Hossam Hassan',birth:'1994-02-04',photo:'',cover:''},S.profile||{});
 // Clear only the old untouched default pattern; preserve values the user changed.
 if(S.wDays==='5'&&S.oDays==='2'){S.wDays='';S.oDays='';}
@@ -395,7 +396,7 @@ function resetApp(b){if(b.dataset.c==='1'){Object.assign(S,{salary:'',opening:''
 function setCover(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const W=800,H=Math.round(W*0.7),k=Math.max(W/img.width,H/img.height),w=img.width*k,h=img.height*k,c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,(W-w)/2,(H-h)/2,w,h);S.profile.cover=c.toDataURL('image/jpeg',0.8);save();render()};img.src=r.result};r.readAsDataURL(f)}
 function setPhoto(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const m=Math.min(img.width,img.height),x=(img.width-m)/2,y=(img.height-m)/2,c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(img,x,y,m,m,0,0,256,256);S.profile.photo=c.toDataURL('image/jpeg',0.85);save();render()};img.src=r.result};r.readAsDataURL(f)}
 const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',money:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',debts:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',jam:'<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.4"/><path d="M3 19c.8-3 3-4.5 6-4.5s5.2 1.5 6 4.5M15.5 14.8c2.6-.2 4.6 1 5.5 4"/>',goal:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',profile:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.6-3.6 4.1-5.2 7-5.2s5.4 1.6 7 5.2"/>'};
-const SUBS={'فواتير وشحن':['فاتورة كهربا','فاتورة غاز','فاتورة مياه','شحن رصيد','باقة موبايل','إنترنت منزلي']};
+const SUBS={'البيت':['فاتورة كهربا','فاتورة غاز','فاتورة مياه'],'فواتير وشحن':['شحن رصيد','باقة موبايل','إنترنت منزلي']};
 const TABS=[['home','','الرئيسية'],['money','','المصاريف'],['debts','','الديون'],['goal','','التوفير'],['profile','','البروفايل']];
 IC.counter='<path d="M5 20V10M12 20V4M19 20v-7"/>';
 function tabsList(){let t=TABS.slice();if(F('jam'))t.splice(t.length-1,0,['jam','','الجمعية']);if(localStorage.getItem('masroufati.showCounter.v1')==='1')t=t.concat([['counter','','أدمن']]);return F('sav')?t:t.filter(x=>x[0]!=='goal')}

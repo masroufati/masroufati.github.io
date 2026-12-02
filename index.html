@@ -529,14 +529,13 @@ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0f4f48');g.addColorSt
 x.fillStyle='rgba(255,255,255,.07)';x.beginPath();x.arc(W-120,160,260,0,7);x.fill();x.beginPath();x.arc(140,H-120,300,0,7);x.fill();
 const T1=(t,px,y,col,w,al)=>{x.font=(w||'700')+' '+px+'px '+F;x.fillStyle=col;x.textAlign=al||A;x.fillText(t,al===A2?L:(al==='center'?W/2:R),y)};
 T1('🌻 '+T('مصروفاتي'),54,130,'#fff');T1(mname((()=>{const d=period().s;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})()),40,200,'rgba(255,255,255,.8)','400');
-x.fillStyle='rgba(255,255,255,.96)';const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};rr(60,260,W-120,300,36);x.fill();
+x.fillStyle='rgba(255,255,255,.96)';const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};rr(60,260,W-120,340,36);x.fill();
 T1(T('اتصرف'),36,340,'#5b6b68','400');T1(fmt(c.spent),88,440,'#0f4f48','800');
-T1(T('اللي فاضل'),32,510,'#5b6b68','400');T1(c.avail?fmt(c.left):'-',44,545,c.left<0?'#b3261e':'#1b8a7e','800');
-x.fillStyle='rgba(255,255,255,.96)';rr(60,600,W-120,640,36);x.fill();
-const by=CATS.map(([v,i])=>[v,i,S.expenses.filter(e=>e.category===v).reduce((a,e)=>a+e.amount,0)]).filter(q=>q[2]>0).sort((a,b)=>b[2]-a[2]).slice(0,5),mx=by.length?by[0][2]:1;
-T1(T('صرفت على إيه'),40,675,'#0f4f48','800');
-by.forEach((q,k)=>{const y=730+k*100;T1(q[1]+' '+T(q[0]),36,y+26,'#24302e','700');T1(fmt(q[2]),34,y+26,'#24302e','700',A2);x.fillStyle='#e3efec';rr(80,y+44,W-160,18,9);x.fill();x.fillStyle='#1b8a7e';const w=Math.max(18,(W-160)*q[2]/mx);if(en)rr(80,y+44,w,18,9);else rr(W-80-w,y+44,w,18,9);x.fill()});
-if(!by.length)T1(T('مفيش مصاريف لسه.'),34,760,'#5b6b68','400');
+T1(T('اللي فاضل'),32,520,'#5b6b68','400');T1(c.avail?fmt(c.left):'-',48,575,c.left<0?'#b3261e':'#1b8a7e','800');
+const by=CATS.map(([v,i])=>[v,i,S.expenses.filter(e=>e.category===v).reduce((a,e)=>a+e.amount,0)]).filter(q=>q[2]>0).sort((a,b)=>b[2]-a[2]).slice(0,5),mx=by.length?by[0][2]:1;x.fillStyle='rgba(255,255,255,.96)';rr(60,640,W-120,150+Math.max(1,by.length)*100,36);x.fill();
+T1(T('صرفت على إيه'),40,715,'#0f4f48','800');
+by.forEach((q,k)=>{const y=770+k*100;T1(q[1]+' '+T(q[0]),36,y+26,'#24302e','700');T1(fmt(q[2]),34,y+26,'#24302e','700',A2);x.fillStyle='#e3efec';rr(80,y+44,W-160,18,9);x.fill();x.fillStyle='#1b8a7e';const w=Math.max(18,(W-160)*q[2]/mx);if(en)rr(80,y+44,w,18,9);else rr(W-80-w,y+44,w,18,9);x.fill()});
+if(!by.length)T1(T('مفيش مصاريف لسه.'),34,800,'#5b6b68','400');
 T1('masroufati.github.io',32,H-50,'rgba(255,255,255,.8)','400','center');
 const bl=await new Promise(r=>cv.toBlob(r,'image/png'));if(!bl)return;const f=new File([bl],'masroufati-summary.png',{type:'image/png'});
 if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}

@@ -70,11 +70,11 @@ for (const r of (cairoNow.getHours() >= 7 ? reminders : [])) {
 for (const r of reminders.filter(x => String(x.debt_id).startsWith('daily:'))) {
   const hh = Number(String(r.debt_id).slice(6));
   const nowH = cairoNow.getHours();
-  if (!Number.isFinite(hh) || nowH < hh || nowH > hh + 3) continue;
+  if (!Number.isFinite(hh) || nowH < hh || nowH > hh + 3) { console.log('daily row', hh, 'not in window, cairo hour', nowH); continue; }
   const todayIso = iso(today);
   try {
     const logged = await api(`push_log?select=id&device_token=eq.${encodeURIComponent(r.device_token)}&debt_id=eq.daily&due_date=eq.${todayIso}&stage=eq.daily`);
-    if (logged.length) continue;
+    if (logged.length) { console.log('daily already sent today', hh); continue; }
     const subs = await api(`push_subscriptions?select=id,endpoint,p256dh,auth&device_token=eq.${encodeURIComponent(r.device_token)}`);
     let anyOk = false;
     for (const s of subs) {
@@ -86,6 +86,7 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('daily:'))) {
         if (e.statusCode === 404 || e.statusCode === 410) await api(`push_subscriptions?id=eq.${s.id}`, { method: 'DELETE' }).catch(() => {});
       }
     }
+    console.log('daily subs', subs.length, 'sent', anyOk);
     if (anyOk) await api('push_log', { method: 'POST', body: JSON.stringify({ device_token: r.device_token, debt_id: 'daily', due_date: todayIso, stage: 'daily' }) }).catch(e => console.error('log failed', e.message));
   } catch (e) { console.error('daily reminder error', e.message); }
 }

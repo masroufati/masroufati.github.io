@@ -189,7 +189,6 @@ function addExp(){const a=pa(draft.ea),l=val('el')||cat;if(!a){alert(T('اكتب
 function addDebt(){const t=pa(draft.dt),n=val('dn');if(!t||!n){alert(T('اكتب اسم الدين والمبلغ الكلي'));return}S.debts.push({id:uid(),name:n,total:t,installment:pa(draft.di)||t,paid:0,d:iso(today()),due:Math.min(28,pa(draft.dd))||''});draft={};save();render()}
 function pay(id){S.debts=S.debts.map(d=>d.id===id?{...d,paid:Math.min(d.total,d.paid+d.installment)}:d);save();render()}
 function addSav(){const a=pa(draft.sa);if(!a){alert(T('اكتب المبلغ'));return}S.savings.push({id:uid(),amount:a,note:val('sn'),d:iso(today())});draft={};save();render()}
-render();tick();
 let deferredInstall=null;
 function isStandalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
 function isIos(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
@@ -204,6 +203,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;
 addEventListener('appinstalled',()=>{deferredInstall=null;renderIb()});
 if(matchMedia('(display-mode: standalone)').addEventListener)matchMedia('(display-mode: standalone)').addEventListener('change',renderIb);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+render();tick();
 </script>
 </body>
 </html>

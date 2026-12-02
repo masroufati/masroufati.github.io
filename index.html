@@ -125,7 +125,7 @@ html[data-t=dark] button.b.s{background:#22302f;color:#5fd3c6}
 .b.bo{display:block;width:100%;box-sizing:border-box;background:transparent;border:1.5px solid var(--teal);color:var(--teal);font-weight:700;padding:11px 14px;font-size:15px;line-height:1.4;white-space:normal;text-align:center;margin-top:10px}.b.bo.dash{border-style:dashed}
 html[data-t=dark] button.b.bo,html[data-t=dark] label.b.bo{background:rgba(43,179,165,.12);color:#5fd3c6;border-color:var(--teal)}
 html[data-t=dark] button.b.g[style*="background:#fff"]{background:rgba(43,179,165,.12)!important;color:#5fd3c6!important}
-.dialb{display:flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700;color:var(--teal)}
+.dialb{display:flex;align-items:center;padding:0 10px;font-size:14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700;color:var(--teal)}
 html[data-t=dark] .dialb{background:#11171a;color:#5fd3c6;border-color:var(--line)}
 html[data-t=dark] .chip{background:#1f282c;color:var(--ink);border-color:var(--line)}
 html[data-t=dark] .chip.on{background:var(--teal);color:#06201d;border-color:var(--teal)}
@@ -445,7 +445,7 @@ const DIAL={EG:'20',SA:'966',AE:'971',KW:'965',QA:'974',BH:'973',OM:'968',JO:'96
 const PLEN={EG:[10,10],SA:[9,9],AE:[9,9],KW:[8,8],QA:[8,8],BH:[8,8],OM:[8,8],JO:[9,9],LB:[7,8],SY:[9,9],IQ:[10,10],PS:[9,9],YE:[9,9],LY:[9,10],TN:[8,8],DZ:[9,9],MA:[9,9],SD:[9,9],US:[10,10],CA:[10,10],GB:[10,10],TR:[10,10],IN:[10,10]};
 function natPart(v,c){v=String(v||'');const d=DIAL[c];if(d&&v.indexOf('+'+d)===0)return v.slice(d.length+1);return v.replace(/\D/g,'')}
 function dialSet(id,c){const e=document.getElementById(id+'d');if(e)e.textContent='+'+(DIAL[c]||'')}
-function phoneInp(id,c,val,extra){return `<div style="display:flex;direction:ltr;gap:8px;align-items:stretch"><span id="${id}d" class="dialb">+${DIAL[c]||''}</span><input id="${id}" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="15" dir="ltr" style="text-align:start;flex:1;min-width:0;width:auto" value="${esc(natPart(val,c))}" ${extra||''}></div>`}
+function phoneInp(id,c,val,extra){return `<div style="display:flex;direction:ltr;gap:6px;align-items:stretch;justify-content:${S.lang==='en'?'flex-start':'flex-end'}"><span id="${id}d" class="dialb">+${DIAL[c]||''}</span><input id="${id}" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="15" dir="ltr" style="text-align:start;flex:0 1 190px;min-width:0;width:auto;padding:8px 12px;font-size:15px" value="${esc(natPart(val,c))}" ${extra||''}></div>`}
 function cleanPhone(v,c){v=String(v||'').replace(/[\u0660-\u0669]/g,x=>x.charCodeAt(0)-1632).trim();if(!v)return'';const d=DIAL[c];if(!d)return null;const intl=/^(\+|00)/.test(v);let n=v.replace(/\D/g,'');if(intl){if(/^00/.test(v))n=n.slice(2);if(n.indexOf(d)!==0)return null;n=n.slice(d.length)}else if(n.indexOf('0')===0)n=n.slice(1);const L=PLEN[c]||[6,12];if(n.length>L[1]&&n.indexOf(d)===0){const t=n.slice(d.length);if(t.length>=L[0]&&t.length<=L[1])n=t}if(n.length<L[0]||n.length>L[1])return null;return '+'+d+n}
 function migPhone(){const P=S.profile;if(P&&P.phone&&P.phone.indexOf('+')!==0&&DIAL[P.country]){const q=cleanPhone(P.phone,P.country);if(q){P.phone=q;save()}}}
 function setPhone(v){const p=cleanPhone(v,S.profile.country);if(p===null){alert(T('رقم الموبايل مش مظبوط.'));render();return}S.profile.phone=p;save();render()}

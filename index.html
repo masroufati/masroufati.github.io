@@ -374,7 +374,7 @@ try{localStorage.setItem(PUSHSYNC,String(now))}catch(_){}}catch(_){}}
 function notifCard(){const on=pushOn(),sup=pushSupported();
 return `<div class="card"><h2>${T('الإشعارات')} 🔔</h2>
 <div class="mini" style="margin:-4px 0 8px">${T('التطبيق يفتكرك بالقسط: تنبيه قبل الميعاد بيوم، وتنبيه يوم الميعاد نفسه.')}</div>
-${sup?ntRow('pushToggle()','🔔',T('إشعارات الأقساط'),T('تنبيه قبل الميعاد بيوم، وتنبيه يوم الميعاد'),on):`<div class="mini">${T('المتصفح ده مش بيدعم الإشعارات. على أندرويد افتح التطبيق من كروم.')}</div>`}
+${sup?ntRow('pushToggle()','🔔',T('الإشعارات'),T('تنبيه قبل الميعاد بيوم، وتنبيه يوم الميعاد'),on):`<div class="mini">${T('المتصفح ده مش بيدعم الإشعارات. على أندرويد افتح التطبيق من كروم.')}</div>`}
 <div class="mini" id="pushMsg" style="margin-top:6px"></div>
 <div class="mini" style="margin-top:8px;font-size:11px">${T('عشان التنبيه يوصل، اسم القسط ويوم ميعاده بس اللي بيتحفظوا على سيرفر التطبيق. باقي بياناتك على موبايلك زي ما هي.')}</div></div>`}
 

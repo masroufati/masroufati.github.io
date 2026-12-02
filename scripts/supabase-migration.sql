@@ -37,3 +37,33 @@ alter table push_log enable row level security;
 
 create index if not exists push_subs_device on push_subscriptions (device_token);
 create index if not exists push_rem_device on push_reminders (device_token);
+
+-- v41: per-device owner notification prefs + suggestion alerts
+alter table owner_push_subs add column if not exists notify_new_user boolean not null default true;
+alter table owner_push_subs add column if not exists notify_suggestion boolean not null default false;
+
+create table if not exists sugg_state (
+  id int primary key,
+  max_notified bigint not null default 0
+);
+alter table sugg_state enable row level security;
+insert into sugg_state (id, max_notified)
+select 1, coalesce((select max(id) from suggestions), 0)
+on conflict (id) do nothing;
+
+create or replace function owner_push_set_prefs(p_endpoint text, p_new_user boolean, p_suggestion boolean)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if lower(coalesce(auth.jwt()->>'email','')) <> (select substring(prosrc from '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+') from pg_proc where proname='owner_push_register' and pronamespace='public'::regnamespace) then raise exception 'not owner'; end if;
+  update owner_push_subs set notify_new_user = p_new_user, notify_suggestion = p_suggestion where endpoint = p_endpoint;
+end $$;
+
+create or replace function owner_push_get_prefs(p_endpoint text)
+returns table(notify_new_user boolean, notify_suggestion boolean) language plpgsql security definer set search_path = public as $$
+begin
+  if lower(coalesce(auth.jwt()->>'email','')) <> (select substring(prosrc from '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+') from pg_proc where proname='owner_push_register' and pronamespace='public'::regnamespace) then raise exception 'not owner'; end if;
+  return query select o.notify_new_user, o.notify_suggestion from owner_push_subs o where o.endpoint = p_endpoint;
+end $$;
+
+grant execute on function owner_push_set_prefs(text,boolean,boolean) to anon, authenticated;
+grant execute on function owner_push_get_prefs(text) to anon, authenticated;

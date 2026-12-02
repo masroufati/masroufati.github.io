@@ -65,12 +65,12 @@ for (const r of (cairoNow.getHours() >= 7 ? reminders : [])) {
   }
 }
 
-// Anonymous new-registration alert, owner devices only (no identifying data is stored or sent)
+// Anonymous new-registration alert, owner devices that enabled "new user" (no identifying data is stored or sent)
 try {
   const st = (await api('reg_state?select=total,notified&id=eq.1'))[0];
   if (st && Number(st.total) > Number(st.notified)) {
     const n = Number(st.total) - Number(st.notified);
-    const osubs = await api('owner_push_subs?select=id,endpoint,p256dh,auth');
+    const osubs = await api('owner_push_subs?select=id,endpoint,p256dh,auth&notify_new_user=eq.true');
     let ok = false;
     for (const s of osubs) {
       try {
@@ -85,4 +85,31 @@ try {
     console.log('owner alert', ok ? 'sent' : 'not sent');
   }
 } catch (e) { console.error('owner alert error', e.message); }
+
+// New-suggestion alert, owner devices that enabled "new message" (body stays anonymous)
+try {
+  const sst = (await api('sugg_state?select=max_notified&id=eq.1'))[0];
+  const last = sst ? Number(sst.max_notified) : 0;
+  const fresh = await api(`suggestions?select=id&id=gt.${last}&order=id.asc&limit=100`);
+  if (fresh.length) {
+    const maxId = Math.max(...fresh.map(x => Number(x.id)));
+    const osubs = await api('owner_push_subs?select=id,endpoint,p256dh,auth&notify_suggestion=eq.true');
+    let ok = false;
+    if (osubs.length) {
+      const n = fresh.length;
+      const body = n === 1 ? 'وصلك اقتراح جديد في التطبيق 💬' : 'وصلك ' + n + ' اقتراحات جديدة في التطبيق 💬';
+      for (const s of osubs) {
+        try {
+          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: 'مصروفاتي 🌻', body, tag: 'masr-newsugg' }));
+          ok = true;
+        } catch (e) {
+          console.error('suggestion send failed', e.statusCode);
+          if (e.statusCode === 404 || e.statusCode === 410) await api('owner_push_subs?id=eq.' + s.id, { method: 'DELETE' }).catch(() => {});
+        }
+      }
+    }
+    if (ok || !osubs.length) await api('sugg_state?id=eq.1', { method: 'PATCH', body: JSON.stringify({ max_notified: maxId }) }).catch(e => console.error('sugg_state update failed', e.message));
+    console.log('suggestion alert', ok ? 'sent' : (osubs.length ? 'not sent' : 'no subs'));
+  }
+} catch (e) { console.error('suggestion alert error', e.message); }
 console.log('done');

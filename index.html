@@ -230,8 +230,8 @@ function bkApply(){const d=bkPending;bkPending=null;if(!d)return;const N={salary
 function bkRestore(b){if(b.dataset.c==='1'){b.dataset.c='';bkApply();return}const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const file=f.files&&f.files[0];const m=$('bkMsg');if(!file)return;if(file.size>8e6){if(m)m.textContent=T('الملف مش نسخة مصروفاتي.');return}const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||j.app!=='masroufati'||!j.data||typeof j.data!=='object')throw 0;bkPending=bkClean(j.data,0);if(!bkPending||typeof bkPending!=='object')throw 0;if(m)m.textContent='';cfBox(b,T('هتتبدل بياناتك الحالية بالنسخة دي.'))}catch(e){if(m)m.textContent=T('الملف مش نسخة مصروفاتي.')}};r.readAsText(file)};f.click()}
 function backupCard(){return `<div class="card"><h2>${T('نسخة احتياطية')} 💾</h2>
 <div class="mini" style="margin:-4px 0 8px">${T('احفظ بياناتك في ملف على موبايلك، وارجع استرجعها وقت ما تحب. الملف مابيتبعتش لأي حد.')}</div>
-<button type="button" class="b g" onclick="bkExport()">⬇️ ${T('احفظ نسخة')}</button>
-<button type="button" class="b g" onclick="bkRestore(this)">⬆️ ${T('استرجع من نسخة')}</button>
+<button type="button" class="b g" style="border:1.5px solid var(--teal);color:var(--teal);background:#fff;font-weight:700;width:100%" onclick="bkExport()">⬇️ ${T('احفظ نسخة')}</button>
+<button type="button" class="b g" style="border:1.5px solid var(--teal);color:var(--teal);background:#fff;font-weight:700;width:100%" onclick="bkRestore(this)">⬆️ ${T('استرجع من نسخة')}</button>
 <div class="mini" id="bkMsg" style="margin-top:6px"></div>
 <div class="mini" style="margin-top:6px">${T('النسخة مش فيها الرقم السري ولا كود الاسترجاع ولا الخلفية. الملف مش مشفّر، فاحتفظ بيه في مكان آمن.')}</div>
 </div>`}

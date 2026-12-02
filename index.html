@@ -239,14 +239,14 @@ ${bi?`<div class="mini">${new Date(p.birth+'T00:00:00').toLocaleDateString(LOC()
 <input type="file" id="pc" accept="image/*" style="display:none" onchange="setCover(this)">
 <input type="file" id="pf" accept="image/*" style="display:none" onchange="setPhoto(this)">
 </div>
-${pinCard()}${coll('n',notifCard())}${coll('t',themeCard())}${coll('g',guideCard())}${coll('s',`<div class="card"><h2>${T('اقتراحات وآراء')} 💡</h2>
+${pinCard()}${coll('n',notifCard())}${coll('t',themeCard())}${coll('s',`<div class="card"><h2>${T('اقتراحات وآراء')} 💡</h2>
 <div class="mini" style="font-size:11px;margin:-4px 0 8px">${T('رأيك يهمنا')}</div>
 <div class="mini" style="margin-top:6px">${T('عجبك التطبيق؟ قيّمه')}</div><div id="sugStars" style="display:flex;gap:6px;justify-content:center;margin:8px 0 4px;direction:ltr">${[1,2,3,4,5].map(n=>`<button type="button" aria-label="${n}" onclick="setSugStar(${n})" style="border:0;background:none;padding:2px 3px;margin:0;width:auto;font-size:34px;line-height:1;cursor:pointer;color:${n<=SR?'#e0a800':'#c9ced1'}">${n<=SR?'★':'☆'}</button>`).join('')}</div>
 <textarea rows="3" id="suggBody" placeholder="${T('اكتب اقتراحك أو رأيك هنا')}" style="margin-top:8px;resize:none"></textarea>
 <button class="b g" onclick="sendSuggestion()">${T('ارسال')}</button>
 <div class="mini" style="margin-top:6px" id="suggMsg"></div>
 <div id="mySuggs"></div>
-</div>`)}${coll('r',`<div class="card"><h2>${T('إعادة ضبط')} 🔄</h2>
+</div>`)}${coll('g',guideCard())}${coll('r',`<div class="card"><h2>${T('إعادة ضبط')} 🔄</h2>
 <div class="mini">${T('امسح بياناتك المالية بس (المرتب والمصاريف والديون والادخار والهدف وسجل الشهور) وابدأ من الأول. حسابك وبياناتك الشخصية بيفضلوا.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="resetApp(this)">🗑️ ${T('ابدأ من الأول')}</button>
 </div>`)}${coll('d',`<div class="card"><h2>${T('حذف الحساب')} ⚠️</h2>

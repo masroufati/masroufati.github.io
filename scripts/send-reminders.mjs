@@ -25,7 +25,7 @@ const reminders = await api('push_reminders?select=device_token,debt_id,name,ins
 console.log('reminders:', reminders.length);
 
 for (const r of (cairoNow.getHours() >= 7 ? reminders : [])) {
-  if (String(r.debt_id).startsWith('daily:') || String(r.debt_id).startsWith('zekr:')) continue;
+  if (String(r.debt_id).startsWith('daily:') || String(r.debt_id).startsWith('zekr:') || String(r.debt_id).startsWith('week:')) continue;
   const day = Math.min(28, Math.max(1, Number(r.due_day) || 0));
   if (!day) continue;
   let due = new Date(today.getFullYear(), today.getMonth(), day);
@@ -121,6 +121,30 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('zekr:'))) {
     console.log('zekr slot', idx, 'subs', subs.length, 'sent', anyOk);
     if (anyOk) await api('push_log', { method: 'POST', body: JSON.stringify({ device_token: r.device_token, debt_id: lid, due_date: todayIso, stage: 'daily' }) }).catch(e => console.error('log failed', e.message));
   } catch (e) { console.error('zekr error', e.message); }
+}
+
+// Weekly summary: the device stores only week:<hour>; the service worker builds the text from on-device data. Fridays only.
+for (const r of reminders.filter(x => String(x.debt_id).startsWith('week:'))) {
+  const hh = Number(String(r.debt_id).slice(5));
+  if (cairoNow.getDay() !== 5 || !Number.isFinite(hh) || cairoNow.getHours() !== hh) { console.log('week row', hh, 'not in window, cairo day', cairoNow.getDay(), 'hour', cairoNow.getHours()); continue; }
+  const todayIso = iso(today);
+  try {
+    const logged = await api(`push_log?select=id&device_token=eq.${encodeURIComponent(r.device_token)}&debt_id=eq.week&due_date=eq.${todayIso}&stage=eq.daily`);
+    if (logged.length) { console.log('week already sent', todayIso); continue; }
+    const subs = await api(`push_subscriptions?select=id,endpoint,p256dh,auth&device_token=eq.${encodeURIComponent(r.device_token)}`);
+    let anyOk = false;
+    for (const s of subs) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ k: 'w', tag: 'masr-week-' + todayIso }), { TTL: 21600 });
+        anyOk = true;
+      } catch (e) {
+        console.error('week send failed', e.statusCode);
+        if (e.statusCode === 404 || e.statusCode === 410) await api(`push_subscriptions?id=eq.${s.id}`, { method: 'DELETE' }).catch(() => {});
+      }
+    }
+    console.log('week subs', subs.length, 'sent', anyOk);
+    if (anyOk) await api('push_log', { method: 'POST', body: JSON.stringify({ device_token: r.device_token, debt_id: 'week', due_date: todayIso, stage: 'daily' }) }).catch(e => console.error('log failed', e.message));
+  } catch (e) { console.error('week error', e.message); }
 }
 
 // Anonymous new-registration alert, owner devices that enabled "new user" (no identifying data is stored or sent)

@@ -426,7 +426,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v259';
+const APP_V='v260';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
@@ -801,11 +801,10 @@ if(p.nu!==cur.nu||p.sg!==cur.sg){saveOwnPrefs(p);if(p.nu||p.sg){try{localStorage
 async function delSugg(id,b){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=T('متأكد؟');return}try{const r=await supa.from('suggestions').delete().eq('id',id);if(r.error)throw r.error;loadAdminSuggs()}catch(e){alert(T('حصلت مشكلة. جرب تاني.'))}}
 function countOnce(flag,key){try{if(localStorage.getItem(flag)==='1')return;fetch('https://abacus.jasoncameron.dev/hit/'+ANS+'/'+key).then(r=>{if(r.ok)try{localStorage.setItem(flag,'1')}catch(_){}}).catch(()=>{})}catch(_){}}
 const COUNTER_FLAG='masroufati.showCounter.v1';
-const isAdmin=new URLSearchParams(location.search).get('admin')==='976mkSgJmj3z8-DO';
-if(isAdmin){try{localStorage.setItem(COUNTER_FLAG,'1')}catch(_){}history.replaceState(null,'',location.pathname)}
+let isAdmin=false;try{isAdmin=localStorage.getItem(COUNTER_FLAG)==='1'}catch(_){}
 function counterCard(){if(localStorage.getItem(COUNTER_FLAG)!=='1')return '';return `<div class="card" id="counterCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">${T('عداد التطبيق')} 🌻</h2></div><div class="sum"><div><small>${T('اللي سجّلوا')}</small><b id="counterRegs">…</b></div><div><small>${T('اللي ثبّتوا التطبيق')}</small><b id="counterInstalls">…</b></div></div><div class="note">${T('الأرقام دي مجهولة تماماً، مفيهاش أسماء ولا أي بيانات.')}</div></div>`}
 async function loadCounter(){if(localStorage.getItem(COUNTER_FLAG)!=='1')return;for(const [key,id] of [['regs','counterRegs'],['installs','counterInstalls']]){try{const j=await(await fetch('https://abacus.jasoncameron.dev/get/'+ANS+'/'+key)).json();const e=$(id);if(e)e.textContent=typeof j.value==='number'?j.value:'-'}catch(_){const e=$(id);if(e)e.textContent='-'}}}
-if(isAdmin){if(registered()){render();tick()}else{location.replace(location.pathname)}}else{addEventListener('load',()=>{try{if(registered())countOnce('masroufati.counted.reg.v1','regs');if(localStorage.getItem('masroufati.installed.v1')==='1')countOnce('masroufati.counted.inst.v1','installs')}catch(_){}});render();tick()}
+if(isAdmin){render();tick()}else{addEventListener('load',()=>{try{if(registered())countOnce('masroufati.counted.reg.v1','regs');if(localStorage.getItem('masroufati.installed.v1')==='1')countOnce('masroufati.counted.inst.v1','installs')}catch(_){}});render();tick()}
 addEventListener('load',()=>setTimeout(()=>{try{syncPushReminders(false)}catch(_){}},4000));
 </script>
 </body>

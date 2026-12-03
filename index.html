@@ -648,7 +648,7 @@ function hLab(h){return S.lang==='en'?(h%12||12)+(h<12?' AM':' PM'):h<12?h+' '+'
 function drRows(){const d=S.dr||{};const h=Number(d.h)||20;return ntRow('drToggle()','📝',T('تذكير يومي'),T('فكّرني أسجل مصاريفي كل يوم'),!!d.on)}
 function drToggle(){S.dr=S.dr||{h:20};S.dr.on=!S.dr.on;if(!S.dr.h)S.dr.h=20;save();try{syncPushReminders(true)}catch(_){}render()}
 function drHour(v){S.dr=S.dr||{on:false};S.dr.h=Math.min(23,Math.max(0,Number(v)||20));save();try{syncPushReminders(true)}catch(_){}render()}
-function azCfg(){return{every:20,cap:50,from:7,to:24}}
+function azCfg(){return{every:0,cap:50,from:0,to:24}}
 function azRows(){const a=S.az||{};return ntRow('azToggle()','🕌',T('أذكار'),T('ذكر كل شوية طول اليوم، حوالي ٥٠ في اليوم'),!!a.on)}
 function wkStore(){if(!S.wk)return;const days={},cats={},t=today();for(let i=0;i<14;i++){const d=iso(new Date(t.getFullYear(),t.getMonth(),t.getDate()-i));days[d]=0;cats[d]={}}for(const e of S.expenses){if(e.d in days){days[e.d]+=e.amount;const c=T(e.category);cats[e.d][c]=(cats[e.d][c]||0)+e.amount}}idbPut('weekly',{on:!!S.wk.on,days,cats,cn:cname(curc()),lang:S.lang})}
 function wkRows(){const a=S.wk||{};return ntRow('wkToggle()','📅',T('ملخص الجمعة'),T('ملخص مصاريف أسبوعك كل جمعة بالليل'),!!a.on)}

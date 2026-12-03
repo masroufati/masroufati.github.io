@@ -113,7 +113,10 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('zekr:'))) {
   if (idx < 0) continue;
   const lid = 'zekr-' + idx;
   const hr = cairoNow.getHours();
-  const slot = hr < 11 ? 'm' : (hr >= 16 && hr < 20 ? 'e' : 'r');
+  // morning adhkar only 05:00-11:00 Cairo, evening adhkar only 16:00-22:00 Cairo; general adhkar any time (mixed into those windows too)
+  const coins = taken.map(() => rnd());
+  const win = hr >= 5 && hr < 11 ? 'm' : (hr >= 16 && hr < 22 ? 'e' : 'r');
+  const slot = win !== 'r' && coins[idx] < 0.6 ? win : 'r';
   try {
     const logged = await api(`push_log?select=id&device_token=eq.${encodeURIComponent(r.device_token)}&debt_id=eq.${lid}&due_date=eq.${todayIso}&stage=eq.daily`);
     if (logged.length) continue;

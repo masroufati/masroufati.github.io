@@ -50,6 +50,14 @@ select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/s
 html.glass .card.hero{background:linear-gradient(135deg,rgba(15,118,110,.92),rgba(42,144,135,.9))!important}
 .note{transition:color .2s}html.bgd .note{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.7)}html.bgd.glass .card{background:rgba(14,20,24,var(--ga,.5))!important;border-color:rgba(255,255,255,.16)!important;--ink:#f3f6f7;--ink2:#d3dce0;--line:rgba(255,255,255,.22);color:#f3f6f7}html.bgd.glass .card{--inp:rgba(0,0,0,.38)}html.bgd.glass #fpk{--card:#141a1e;--bg:#0e1418;background:#141a1e!important;border-color:rgba(255,255,255,.22)!important}html.bgd.glass .ntrow{background:rgba(255,255,255,.08)}html.bgd.glass .ntrow .nic{background:rgba(255,255,255,.16)}html.bgd.glass .card input,html.bgd.glass .card select,html.bgd.glass .card textarea{background-color:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.22)}html.bgd.glass .card .hero,html.bgd.glass .hero{color:#fff}
 html.bgd .onbg{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.7)}html.bgd .onbgp{color:#8ff0e4!important;border-color:#8ff0e4!important;background:rgba(0,0,0,.4)!important}html.bgd .onbgb{border-color:rgba(255,255,255,.7)!important;background:rgba(0,0,0,.35)!important;text-shadow:none}
+html.bgd.glass .card{--bg:rgba(255,255,255,.07);--card:rgba(255,255,255,.1)}
+html.bgd.glass #spk{--card:#141a1e;--bg:#252e33;background:#141a1e!important;border-color:rgba(255,255,255,.22)!important}
+html.bgd.glass .dialb{background:var(--inp)!important;color:#5fd3c6!important}
+html.bgd.glass .chip:not(.on){background:var(--inp)!important;color:var(--ink)}
+html.bgd.glass .curmenu{background:#141a1e;border-color:rgba(255,255,255,.22)}html.bgd.glass .curmenu button{color:#e6ebee}html.bgd.glass .curmenu button.on{background:#22302f;color:#5fd3c6}
+html.bgd.glass .curb,html.bgd.glass button.b.s{background:rgba(255,255,255,.12)!important;color:#7fe6da!important}
+html.bgd.glass .fpb:not(.on){background:rgba(255,255,255,.1);color:#d3dce0}
+html.bgd .top{background:rgba(14,20,24,.58);--ink:#f3f6f7;--ink2:#d3dce0;--line:rgba(255,255,255,.28);--teal:#5fd3c6;border-bottom-color:rgba(255,255,255,.14)}html.bgd .top .b.g{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)!important}html.bgd .top .mini{color:#e6ebee}
 html.glass .card{background:rgba(255,255,255,var(--ga,.5))!important;-webkit-backdrop-filter:blur(4px) saturate(1.2);backdrop-filter:blur(4px) saturate(1.2);border-color:rgba(255,255,255,.45)!important}html.glass[data-t=dark] .card{background:rgba(20,26,30,var(--ga,.5))!important;border-color:rgba(255,255,255,.12)!important}
 input:focus,select:focus{outline:2px solid var(--teal);border-color:transparent}
 .grid{display:grid;gap:0 10px;grid-template-columns:1fr 1fr}.grid .full{grid-column:1/-1}
@@ -324,7 +332,7 @@ const y=new Date().getFullYear();return `<div class="card"><div style="display:f
 ${tg?`<div class="sum"><div><small>${T('جمعت')}</small><b class="t">${fmtGc(sv,g)}</b></div><div><small>${T('الباقي')}</small><b>${fmtGc(left,g)}</b></div><div><small>${T('النسبة')}</small><b class="t">${Math.min(100,Math.round(sv/tg*100))}%</b></div></div><div class="bar"><i style="width:${Math.min(100,sv/tg*100)}%"></i></div><div class="enc">${enc}</div>${plan}`:''}
 <h3>${T('سجّل مبلغ جديد')}</h3><div class="grid"><div>${inp('sa_'+id,T('المبلغ'),'numeric')}</div><div>${inp('sn_'+id,T('ملاحظة (اختياري)'))}</div></div>
 <button class="b" onclick="addSav('${id}')">${T('أضف المبلغ')}</button>${own.length?own.slice().reverse().map(s=>`<div class="row" style="margin-top:6px"><div class="tx"><div class="n">${fmtGc(s.amount,g)}</div><div class="d">${s.d?fd(s.d):''}${s.note?' - '+esc(s.note):''}</div></div><button class="b g" onclick="ask('s${s.id}',()=>{S.savings=S.savings.filter(x=>x.id!=='${s.id}')})">${confirmKey==='s'+s.id?T('متأكد؟'):T('حذف')}</button></div>`).join(''):''}</div>`}
-function goal(){ensureGoals();const c=calc();return S.goals.map(g=>goalCard(g,c)).join('')+(S.goals.length<12?`<button type="button" class="b bo" onclick="addGoal()">＋ ${T('هدف جديد')}</button>`:'')}
+function goal(){ensureGoals();const c=calc();return S.goals.map(g=>goalCard(g,c)).join('')+(S.goals.length<12?`<button type="button" class="b bo onbg onbgb" onclick="addGoal()">＋ ${T('هدف جديد')}</button>`:'')}
 function payNote(){const p=S.expenses.filter(isPay).reduce((a,e)=>a+e.amount,0);if(!p)return '';return `<div style="font-size:11px;font-weight:400;opacity:.78;margin-top:2px;line-height:1.3">${S.lang==='en'?'Includes '+fmt(p)+' debt payments':'منهم '+fmt(p)+' سداد'}</div>`}
 function home(){const c=calc();return `<div class="card hero"><small>${T('اللي فاضل من الشهر')}</small><div class="big ${c.left<0?'r':''}">${c.avail?fmt(c.left):'-'}</div><div class="sum" style="margin-top:8px"><div><small>${T('المرتب')}</small><b>${c.salary?fmt(c.salary):'-'}</b></div><div><small>${T('رصيد أول الشهر')}</small><b>${fmt(c.opening)}</b></div><div><small>${T('اتصرف')}</small><b>${fmt(c.spent)}</b>${payNote()}</div></div></div>
 ${limBanner()}${dueBanner()}${jamBanner()}${todayCard()}${nsdCard()}<div class="card plan"><h2>${T('حساب الأيام')}</h2><div id="plan">${planHtml()}</div></div>
@@ -400,7 +408,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v238';
+const APP_V='v239';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});

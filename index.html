@@ -127,6 +127,7 @@ html[data-t=dark] .stamp{color:#c9a84a}
 html[data-t=dark] img{opacity:.92}
 @keyframes wafade{0%,100%{opacity:1}50%{opacity:.25}}.wafade{animation:wafade 1.8s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.wafade{animation:none}}
 input.pinf{width:9.5ch;min-width:120px;text-align:center;letter-spacing:.3em;padding:8px 10px;display:block}.b.pinb{font-size:14px;padding:7px 18px;border-radius:999px;margin-top:12px;display:block;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.dg{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-size:13px;margin-top:3px}.dg span{color:var(--ink2)}.dg b{font-size:15px;color:var(--ink)!important}.dg.tot{border-top:1px solid var(--line);padding-top:4px;margin-top:5px}.dg.tot span{color:var(--ink);font-weight:600}.dg.tot b{font-size:17px}
 </style>
 <script src="./supabase.min.js"></script>
 </head>
@@ -317,8 +318,9 @@ ${limBanner()}${dueBanner()}${jamBanner()}${todayCard()}${nsdCard()}<div class="
 <div class="card"><h2>${T('نظام شغلك')}</h2><div class="mini">${T('حدد نظامك: كام يوم شغل ورا بعض وكام يوم إجازة، واختار اليوم اللي بدأت بيه الدورة.')}</div>
 <label for="an">${T('أول يوم في دورة الشغل')}</label>${dateSel('an',S.anchor,new Date().getFullYear()-3,new Date().getFullYear()+1,'S.anchor=this.value;save();render()')}<div class="grid"><div><label for="wkd">${T('أيام الشغل ورا بعض')}</label><input id="wkd" inputmode="numeric" placeholder="${S.lang==='en'?'e.g. 5':'مثال: 5'}" value="${esc(S.wDays)}"></div><div><label for="ofd">${T('أيام الإجازة')}</label><input id="ofd" inputmode="numeric" placeholder="${S.lang==='en'?'e.g. 2':'مثال: 2'}" value="${esc(S.oDays)}"></div></div>
 <div class="grid"><div><label for="wd">${T('مصروفك في يوم الشغل')}</label><input id="wd" inputmode="numeric" value="${esc(S.wd)}"></div><div><label for="od">${T('مصروفك في يوم الإجازة')}</label><input id="od" inputmode="numeric" value="${esc(S.od)}"></div></div></div>
-<div class="card"><div class="sum"><div><small>${T('عليك ديون')}</small><b>${fmt(c.rem)}</b></div><div><small>${T('الموفّر')}</small><b class="t">${fmt(c.saved)}</b></div></div></div>
+<div class="card"><div class="sum"><div style="text-align:start;flex:1;max-width:60%"><small style="margin-bottom:2px">${T('عليك ديون')}</small>${debtGroups(c)}</div><div><small>${T('الموفّر')}</small><b class="t">${fmt(c.saved)}</b></div></div></div>
 `}
+function debtGroups(c){const f=S.debts.reduce((a,d)=>a+(d.open?0:Math.max(0,d.total-d.paid)),0),o=S.debts.reduce((a,d)=>a+(d.open?Math.max(0,d.total-d.paid):0),0),row=(l,v,t)=>`<div class="dg${t?' tot':''}"><span>${T(l)}</span><b>${fmt(v)}</b></div>`;return (f?row('أقساط ثابتة',f):'')+(o?row('ديون مفتوحة',o):'')+row('الإجمالي',f+o,1)}
 function isoToday(){const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
 const CC='EG SA AE KW QA BH OM JO LB SY IQ PS YE LY TN DZ MA SD MR SO DJ KM TR US GB CA DE FR IT ES NL BE CH SE NO DK FI AT IE PT GR PL RU UA AU NZ IN PK BD ID MY SG CN JP KR BR MX AR ZA NG KE ET'.split(' ');
 function ctryName(c){try{return new Intl.DisplayNames([S.lang==='en'?'en':'ar'],{type:'region'}).of(c)||c}catch(_){return c}}
@@ -655,6 +657,7 @@ Object.assign(EN,{'ذكر كل شوية طول اليوم، حوالي ٥٠ في
 Object.assign(EN,{'الافتراضي':'Default','شاي بالحليب':'Milky tea','إحساس عميق':'Deep feeling','ألوان سايحة':'Fluid colors','السر':'The secret'});
 Object.assign(EN,{'جدول أقساط':'Installment schedule','أول شهر':'First month','مبالغ الأقساط (فاصلة بين كل قسط)':'Installment amounts (comma between each)','المبلغ الكلي بيتحسب لوحده.':'The total is calculated for you.','متأخر':'Overdue','الأقساط':'Installments'});
 Object.assign(EN,{'سجّل دفعة':'Record payment','المبلغ':'Amount','سداد':'Payment'});
+Object.assign(EN,{'أقساط ثابتة':'Fixed installments','ديون مفتوحة':'Open debts','الإجمالي':'Total'});
 Object.assign(EN,{"مشكلة في مزامنة التذكيرات:":"Reminder sync problem:"});
 function hLab(h){return S.lang==='en'?(h%12||12)+(h<12?' AM':' PM'):h<12?h+' '+'الصبح':h===12?'12 الضهر':(h-12)+' '+'بالليل'}
 function drRows(){const d=S.dr||{};const h=Number(d.h)||20;return ntRow('drToggle()','📝',T('تذكير يومي'),T('فكّرني أسجل مصاريفي كل يوم'),!!d.on)}

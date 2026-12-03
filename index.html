@@ -427,11 +427,12 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v273';
+const APP_V='v274';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
 Object.assign(EN,{"بياناتك ملكك وانت اللي متحكم فيها: تعدّلها وتمسحها وتاخد نسخة منها في أي وقت.": "Your data is yours and you are in control: you can edit it, erase it and take a backup copy any time.", "التطبيق مش بيطلب منك أي بيانات بنكية.": "The app does not ask you for any bank details.", "ومعاك رقم سري وبصمة تقفل بيهم التطبيق.": "You also have a PIN and fingerprint to lock the app."});
+Object.assign(EN,{"امبارح":"Yesterday","النهارده":"Today"});
 Object.assign(EN,{"فلوس دخلت معايا":"Money that came in","أي فلوس زيادة جت في نص الشهر: من الأهل أو دخل إضافي. بتتضاف على المتاح.":"Any extra money that arrived mid-month: from family or extra income. It is added to what you have available.","جاية منين؟ (اختياري)":"Where from? (optional)","فلوس زيادة":"Extra money"});
 Object.assign(EN,{'اختار إيه اللي ينبض في اللوجو. الاختيار بيتطبق على كل المستخدمين.':'Choose what pulses in the logo. It applies to all users.','اتحفظ لكل المستخدمين ✓':'Saved for all users ✓','اتحفظ على موبايلك بس. سجّل دخول بإيميلك من كارت الاقتراحات عشان يتطبق على الكل.':'Saved on this phone only. Sign in with your email from the suggestions card to apply it to everyone.'});
 Object.assign(EN,{'دخول الأدمن':'Admin sign-in','اكتب إيميل صاحب التطبيق. هيوصلك لينك دخول على الإيميل. افتحه من نفس الموبايل.':'Enter the app owner email. A sign-in link will be sent. Open it on this phone.','إغلاق':'Close'});

@@ -10,7 +10,13 @@ webpush.setVapidDetails(VAPID_SUBJECT || 'mailto:admin@example.com', VAPID_PUBLI
 const H = { apikey: SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json' };
 if (!SUPABASE_SERVICE_ROLE_KEY.startsWith('sb_')) H.Authorization = 'Bearer ' + SUPABASE_SERVICE_ROLE_KEY;
 const api = async (path, opts = {}) => {
-  const r = await fetch(SUPABASE_URL + '/rest/v1/' + path, { ...opts, headers: { ...H, ...(opts.headers || {}) } });
+  let r;
+  for (let n = 0; n < 4; n++) {
+    try { r = await fetch(SUPABASE_URL + '/rest/v1/' + path, { ...opts, headers: { ...H, ...(opts.headers || {}) } }); } catch (e) { r = null; }
+    if (r && r.status < 500) break;
+    await new Promise(z => setTimeout(z, 4000 * (n + 1)));
+  }
+  if (!r) throw new Error(path + ' -> network error');
   if (!r.ok) throw new Error(path + ' -> ' + r.status + ' ' + (await r.text()).slice(0, 200));
   const t = await r.text();
   return t ? JSON.parse(t) : null;

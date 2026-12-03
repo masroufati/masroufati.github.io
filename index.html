@@ -426,7 +426,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v257';
+const APP_V='v258';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
@@ -457,7 +457,7 @@ const TABS=[['home','','الرئيسية'],['money','','المصاريف'],['deb
 IC.counter='<path d="M5 20V10M12 20V4M19 20v-7"/>';
 function tabsList(){let t=TABS.slice();if(F('jam'))t.splice(t.length-1,0,['jam','','الجمعية']);if(localStorage.getItem('masroufati.showCounter.v1')==='1')t=t.concat([['counter','','أدمن']]);return F('sav')?t:t.filter(x=>x[0]!=='goal')}
 function jamPage(){return jamCard()}
-function counterPage(){const c=counterCard();return c?c+ownerNotifCard()+wpCard()+adminSuggCard():home()}
+function counterPage(){const c=counterCard();return c?c+ownerNotifCard()+adminSuggCard()+wpCard():home()}
 const STAMP=()=>`<div class="stamp">${wreathHtml(100)}</div>`;
 function registered(){return localStorage.getItem('masroufati.registered.v1')==='1'}
 const PINK='masroufati.pin.v1',BIOK='masroufati.bio.v1';

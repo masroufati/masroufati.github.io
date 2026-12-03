@@ -94,7 +94,7 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('daily:'))) {
 // Adhkar: the device stores only zekr:<everyMin>:<fromH>:<toH>:<cap>; the payload carries just a slot kind, the service worker picks the text
 for (const r of reminders.filter(x => String(x.debt_id).startsWith('zekr:'))) {
   const [, ev, fh, th, cp] = String(r.debt_id).split(':');
-  const every = Math.max(30, Number(ev) || 60), from = Number(fh), to = Number(th), cap = Math.min(20, Number(cp) || 10);
+  const every = Math.max(15, Number(ev) || 60), from = Number(fh), to = Number(th), cap = Math.min(60, Number(cp) || 10);
   if (!Number.isFinite(from) || !Number.isFinite(to)) continue;
   const nowM = cairoNow.getHours() * 60 + cairoNow.getMinutes();
   let idx = -1, n = 0;

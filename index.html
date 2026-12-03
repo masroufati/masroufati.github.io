@@ -118,7 +118,7 @@ html[data-t=dark] .fpb .bd{background:var(--card)}
 html[data-t=dark] .fpb .sl{box-shadow:0 0 0 2px #232b30}
 html[data-t=dark] .avatar{border-color:var(--card);background:#22302f}
 html[data-t=dark] .curb{background:#22302f;color:#5fd3c6}
-html[data-t=dark] .curmenu{background:var(--card);border-color:var(--line)}
+html[data-t=dark] .curmenu button.on{background:#22302f;color:#5fd3c6}html[data-t=dark] .curmenu button:not(.on){color:var(--ink)}html[data-t=dark] .curmenu{background:var(--card);border-color:var(--line)}
 html[data-t=dark] .top h1,html[data-t=dark] .top small,html[data-t=dark] .t{color:var(--teal)}
 html[data-t=dark] .enc{color:var(--teal)}
 html[data-t=dark] .hero{background:linear-gradient(135deg,#0c5f58,#1c7b73)}
@@ -398,7 +398,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v235';
+const APP_V='v236';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini" dir="ltr" style="opacity:.6;font-size:11px">Masroufati ${APP_V}</div><button type="button" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});

@@ -102,6 +102,7 @@ html[data-t=dark] .ntrow .nic{background:#22303a}
 .ntrow.on .tgl{background:var(--teal)}
 [dir=ltr] .ntrow.on .tgl::after{transform:translateX(20px)}
 [dir=rtl] .ntrow.on .tgl::after{transform:translateX(-20px)}
+.cmp{padding:10px 12px!important}.cmp h2{font-size:16px;margin-bottom:2px}.cmp .mini{font-size:11.5px}.cmp .ntrow{padding:7px 10px;gap:9px;margin-top:6px;border-radius:12px}.cmp .ntrow .nic{width:28px;height:28px;font-size:15px;border-radius:9px}.cmp .ntrow .nlb{font-size:13px;line-height:1.25}.cmp .ntrow .nd{font-size:11px}.cmp .tgl{width:38px;height:22px}.cmp .tgl::after{width:16px;height:16px}[dir=ltr] .cmp .ntrow.on .tgl::after{transform:translateX(16px)}[dir=rtl] .cmp .ntrow.on .tgl::after{transform:translateX(-16px)}
 .fpb{width:64px;height:64px;border-radius:50%;border:2px solid var(--line);background:#f1f2f0;color:#9aa1a9;display:inline-flex;align-items:center;justify-content:center;position:relative;padding:0;margin:0;cursor:pointer}
 .fpb svg{width:34px;height:34px}
 .fpb.on{background:var(--teal);border-color:var(--teal);color:#fff}
@@ -426,7 +427,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v260';
+const APP_V='v261';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
@@ -767,7 +768,7 @@ function ownPushIsOn(){try{return localStorage.getItem('masroufati.ownpush.v1')=
 function ownPrefs(){try{const j=JSON.parse(localStorage.getItem('masroufati.ownprefs.v1')||'null');if(j)return{nu:!!j.nu,sg:!!j.sg}}catch(_){}return{nu:ownPushIsOn(),sg:false}}
 function saveOwnPrefs(p){try{localStorage.setItem('masroufati.ownprefs.v1',JSON.stringify(p))}catch(_){}}
 function ntRow(h,ic,t,d,on){return `<button type="button" class="ntrow${on?' on':''}" role="switch" aria-checked="${on}" onclick="${h}"><span class="nic">${ic}</span><span class="nlb">${t}<span class="nd">${d}</span></span><span class="tgl"></span></button>`}
-function ownerNotifCard(){const p=ownPrefs();return `<div class="card"><h2>${T('إشعارات الأدمن')} 🔔</h2><div class="mini" style="margin:-4px 0 4px">${T('اختار اللي يوصلك إشعار بيه على الموبايل ده. بدون أسماء ولا تفاصيل.')}</div>${ntRow("ownerToggle('nu')",'👤',T('مستخدم جديد'),T('لما حد جديد يسجّل في التطبيق'),p.nu)}${ntRow("ownerToggle('sg')",'💬',T('رسالة جديدة'),T('لما يوصلك اقتراح جديد'),p.sg)}<div class="mini" id="ownPushMsg" style="margin-top:8px"></div></div>`}
+function ownerNotifCard(){const p=ownPrefs();return `<div class="card cmp"><h2>${T('إشعارات الأدمن')} 🔔</h2><div class="mini" style="margin:-4px 0 4px">${T('اختار اللي يوصلك إشعار بيه على الموبايل ده. بدون أسماء ولا تفاصيل.')}</div>${ntRow("ownerToggle('nu')",'👤',T('مستخدم جديد'),T('لما حد جديد يسجّل في التطبيق'),p.nu)}${ntRow("ownerToggle('sg')",'💬',T('رسالة جديدة'),T('لما يوصلك اقتراح جديد'),p.sg)}<div class="mini" id="ownPushMsg" style="margin-top:8px"></div></div>`}
 async function pushToggle(){if(pushBusy)return;pushErr='';pushBusy=pushOn()?'off':'on';render();try{if(pushBusy==='off')await pushDisable();else await pushEnable()}catch(_){pushErr=T('حصلت مشكلة. جرب تاني.')}pushBusy='';render()}
 async function ownerToggle(k){const m=$('ownPushMsg');const p=ownPrefs();const want=!p[k];
 try{const s0=await supa.auth.getSession();if(!(s0.data&&s0.data.session)){if(m)m.textContent=T('سجل دخول بإيميلك من كارت الاقتراحات تحت الأول.');return}}catch(_){if(m)m.textContent=T('مفيش نت. جرب تاني لما النت يشتغل.');return}

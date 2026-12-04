@@ -69,3 +69,30 @@ grant execute on function owner_push_set_prefs(text,boolean,boolean) to anon, au
 grant execute on function owner_push_get_prefs(text) to anon, authenticated;
 grant select, update on sugg_state to service_role;
 grant select on suggestions to service_role;
+
+-- v382: registrant names (name only), owner-only list
+create table if not exists registrants (
+  device_token text primary key,
+  name text not null,
+  created_at timestamptz not null default now()
+);
+alter table registrants enable row level security;
+create or replace function register_name(p_token text, p_name text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(length(p_token),0) < 10 or coalesce(length(trim(p_name)),0) < 1 then return; end if;
+  insert into registrants(device_token, name) values (p_token, left(trim(p_name),60))
+  on conflict (device_token) do nothing;
+end $$;
+create or replace function delete_registrant(p_token text)
+returns void language plpgsql security definer set search_path = public as $$
+begin delete from registrants where device_token = p_token; end $$;
+create or replace function get_registrants()
+returns table(name text, created_at timestamptz) language plpgsql security definer set search_path = public as $$
+begin
+  if lower(coalesce(auth.jwt()->>'email','')) <> (select substring(prosrc from '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+') from pg_proc where proname='owner_push_register' and pronamespace='public'::regnamespace) then raise exception 'not owner'; end if;
+  return query select r.name, r.created_at from registrants r order by r.created_at desc;
+end $$;
+grant execute on function register_name(text,text) to anon, authenticated;
+grant execute on function delete_registrant(text) to anon, authenticated;
+grant execute on function get_registrants() to authenticated;

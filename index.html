@@ -488,7 +488,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v374';
+const APP_V='v375';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 function adbInk(){try{document.querySelectorAll('#app button.adb').forEach(function(b){var bg=getComputedStyle(b).backgroundColor,m=String(bg).match(/[\d.]+/g);if(!m||m.length<3)return;var a=m.length>3?+m[3]:1;if(a<0.5)return;var L=(0.2126*(+m[0])+0.7152*(+m[1])+0.0722*(+m[2]))/255;b.style.color=L>0.55?'#06201d':'#fff'})}catch(_){}}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
@@ -667,6 +667,9 @@ function wxLabel(c){
  return 'غيوم';
 }
 var wxTried=0,WXSKY={0:'clear',1:'part',2:'part',3:'cloud',45:'fog',48:'fog',51:'rain',53:'rain',55:'rain',57:'rain',61:'rain',63:'rain',65:'rain',66:'rain',67:'rain',71:'snow',73:'snow',75:'snow',77:'snow',80:'rain',81:'rain',82:'rain',95:'storm',96:'storm',99:'storm'};
+function tcSync(){try{var t=document.querySelector('meta[name=theme-color]'),top=document.querySelector('.top'),k=top&&top.getAttribute('data-wx'),sk=document.querySelector('#wxb.on .wxsky');var col='';if(sk&&k&&k!=='none'){var m=(getComputedStyle(sk).backgroundImage||'').match(/rgba?\([^)]+\)|#[0-9a-fA-F]{3,8}/);if(m)col=m[0]}if(!col)return updTC();if(/^rgba/.test(col)){var n=col.match(/[\d.]+/g);col='rgb('+n[0]+','+n[1]+','+n[2]+')'}t&&t.setAttribute('content',col)}catch(_){}}
+function tcResume(){try{applyTheme()}catch(_){}tcSync();setTimeout(tcSync,400);setTimeout(tcSync,1500)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tcResume()});window.addEventListener('pageshow',tcResume);window.addEventListener('focus',tcResume);
 function wxSkyKey(c,d,ss){if(d===0&&(c===0||c===1||c===2||c===3))return 'night';if(ss&&c<=3){var n=Date.now();if(n>=ss-2700000&&n<=ss+1800000)return 'sunset'}return WXSKY[c]||'cloud'}
 function wxBar(){
  var top=document.querySelector('.top'); if(!top)return;
@@ -675,7 +678,7 @@ function wxBar(){
  if(!b){b=document.createElement('div');b.id='wxb';b.innerHTML='<i class="wxsky"></i><i class="wxg"></i><i class="wxc c1"></i><i class="wxc c2"></i><i class="wxc c3"></i><i class="wxcld"></i><i class="wxr"></i><i class="wxs"></i>';var rl=b.querySelector('.wxr');if(rl){for(var di=0;di<14;di++){var db=document.createElement('b');db.style.setProperty('--x',(44+di*1.2+(di%3)*.4).toFixed(1)+'%');db.style.setProperty('--dl',((di*.21)%2).toFixed(2)+'s');db.style.setProperty('--du',(1+(di%4)*.2).toFixed(2)+'s');db.style.setProperty('--h',(9+(di%4)*3)+'px');db.style.setProperty('--drop','rgba(230,245,255,'+(0.6+(di%3)*0.15).toFixed(2)+')');rl.appendChild(db)}}top.insertBefore(b,top.firstChild)}
  var c=wxCache();
  var wk=c?wxSkyKey(c.c,c.d,c.ss):'none';b.setAttribute('data-k',wk);top.setAttribute('data-wx',wk);
- b.classList.add('on');
+ b.classList.add('on');setTimeout(tcSync,50);
 }
 function wxRender(){
  var el=document.getElementById('wx'); if(!el)return;

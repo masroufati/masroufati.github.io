@@ -1,4 +1,4 @@
-const C='masroufati-v302';
+const C='masroufati-v303';
 const A=['./','./index.html','./manifest.webmanifest','./kufi-Regular.woff','./kufi-Bold.woff','./18-h192q.png','./19-h512q.png','./wreath.png','./wreath-h.png','./wreath-frame.png','./supabase.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});

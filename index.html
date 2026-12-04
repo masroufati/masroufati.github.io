@@ -183,13 +183,14 @@ input.pinf{width:9.5ch;min-width:120px;text-align:center;letter-spacing:.3em;pad
 </style>
 <script async src="./supabase.min.js" onload="window.__sbReady=1;try{if(window.sbInit)window.sbInit()}catch(e){}"></script>
 <style id="debts-fields">
-#app.t-debts input,#app.t-debts textarea,#app.t-debts select{box-sizing:border-box;font-size:14px;line-height:1.25;padding:5px 12px;border-radius:12px}
-#app.t-debts input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),#app.t-debts select{height:34px;min-height:34px}
-#app.t-debts select{width:fit-content;max-width:100%;padding-inline-end:10px;padding-left:30px;background-position:left 11px center}
-html[dir=ltr] #app.t-debts select{background-position:right 11px center;padding-left:12px;padding-right:30px}
-#app.t-debts input[inputmode=numeric]:not(.pinf):not([type=password]),#app.t-debts input[inputmode=decimal]{width:132px;max-width:100%}
-#app.t-debts .dform input,#app.t-debts .dform select{height:34px;padding:5px 12px;border-radius:12px}
-#app.t-debts .sch select{width:100%;font-size:13px;padding:5px 8px;padding-left:26px;border-radius:12px;background-position:left 8px center;background-size:9px}
+/* same look as the profile card: 32px, 13px font, radius 10, 0 10px padding */
+#app.t-debts input,#app.t-debts textarea,#app.t-debts select{box-sizing:border-box;height:32px;min-height:0;padding:0 10px;font-size:13px;line-height:1.2;border-radius:10px}
+#app.t-debts textarea{height:auto;min-height:64px;padding:8px 10px}
+#app.t-debts select{width:fit-content;max-width:100%;padding-left:26px;background-position:left 9px center;background-size:11px}
+html[dir=ltr] #app.t-debts select{padding-left:10px;padding-right:26px;background-position:right 9px center}
+#app.t-debts input[inputmode=numeric]:not(.pinf):not([type=password]),#app.t-debts input[inputmode=decimal]{width:120px;max-width:100%}
+#app.t-debts .dform input,#app.t-debts .dform select{height:32px;padding:0 10px;border-radius:10px}
+#app.t-debts .sch select{width:100%;font-size:12px;padding:0 8px;padding-left:24px;background-position:left 8px center;background-size:10px}
 </style>
 </head>
 <body>
@@ -459,7 +460,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v359';
+const APP_V='v360';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});

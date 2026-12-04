@@ -429,7 +429,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v304';
+const APP_V='v305';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
@@ -551,8 +551,9 @@ Object.assign(EN,{"إخفاء الأرقام": "Hide numbers", "زرار الع�
 const BGP=[
 `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23eef7f4'/%3E%3Cstop offset='1' stop-color='%23cfe8e1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='800' fill='url(%23g)'/%3E%3Cpath d='M0 560Q100 480 200 540T400 520V800H0Z' fill='%2394cbbd'/%3E%3Cpath d='M0 640Q120 580 240 630T400 610V800H0Z' fill='%2357a898'/%3E%3Cpath d='M0 720Q140 680 260 715T400 700V800H0Z' fill='%230f766e'/%3E%3Ccircle cx='310' cy='150' r='38' fill='%23ecd28a' opacity='.8'/%3E%3C/svg%3E")`,
 'radial-gradient(ellipse at 28% 18%,rgba(95,211,198,.55),transparent 52%),radial-gradient(ellipse at 82% 62%,rgba(160,130,230,.5),transparent 55%),linear-gradient(170deg,#d3e6ef,#c3d7e6)',
-'url("bg/bg01.webp")','url("bg/bg15.webp")','url("bg/bg25.webp")','url("bg/bg26.webp")'];
-const BGPL={2:.44,3:.43,4:.17,5:.43};
+'url("bg/bg01.webp")','url("bg/bg15.webp")','url("bg/bg25.webp")','url("bg/bg26.webp")',
+'url("bg/tt2.webp")','url("bg/tt7.webp")','url("bg/tt5.webp")'];
+const BGPL={2:.44,3:.43,4:.17,5:.43,6:.48,7:.23,8:.22};
 function bgMigrate(){try{if(localStorage.getItem('masroufati.bgmap.v2')==='1')return;var v=localStorage.getItem(BGK);if(v&&v.indexOf('preset:')===0){var n=+v.slice(7);if(n>=0&&n<=13){var dk=document.documentElement.getAttribute('data-t')==='dark';var m=n===2?0:n===9?1:n>=10?n-8:(dk?1:0);localStorage.setItem(BGK,'preset:'+m)}}localStorage.setItem('masroufati.bgmap.v2','1')}catch(_){}}
 const BGK='masroufati.bg.v1';
 function glassOn(){try{return localStorage.getItem('masroufati.glass.v1')==='1'}catch(_){return false}}

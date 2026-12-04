@@ -99,23 +99,26 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('daily:'))) {
 
 // Adhkar: the device stores only zekr:<unused>:<unused>:<unused>:<cap> (random slots across the whole day, 5-minute grid); the payload carries just a slot kind, the service worker picks the text
 for (const r of reminders.filter(x => String(x.debt_id).startsWith('zekr:'))) {
-  const cp = String(r.debt_id).split(':')[4];
-  const cap = Math.min(60, Math.max(1, Number(cp) || 10));
+  const parts = String(r.debt_id).split(':');
+  const fromH = Math.min(23, Math.max(0, Number(parts[2]) || 0));
+  const toH = Math.min(24, Math.max(1, Number(parts[3]) || 24));
   const todayIso = iso(today);
-  // random but stable per device and day: pick cap distinct 5-minute slots across the whole 24h, at least 10 minutes apart
+  // windows = the 5-minute slots inside the chosen hours; pick `cap` distinct ones, stable per device and day
+  const wins = [];
+  for (let w = fromH * 12; w < Math.min(288, toH * 12); w++) wins.push(w);
+  const cap = Math.min(Math.max(1, Number(parts[4]) || 10), wins.length);
   let seed = 2166136261;
   for (const ch of String(r.device_token) + todayIso) { seed ^= ch.charCodeAt(0); seed = Math.imul(seed, 16777619) >>> 0; }
   const rnd = () => { seed = (Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 13), 3266489909); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
   const taken = [];
   let guard = 0;
-  while (taken.length < cap && guard++ < 5000) {
-    const s = Math.floor(rnd() * 288);
-    if (taken.every(x => Math.abs(x - s) >= 2)) taken.push(s);
+  while (taken.length < cap && guard++ < 50000) {
+    const s = wins[Math.floor(rnd() * wins.length)];
+    if (!taken.includes(s)) taken.push(s);
   }
   taken.sort((x, y) => x - y);
-  const nowM = cairoNow.getHours() * 60 + cairoNow.getMinutes();
-  let idx = -1;
-  for (let n = 0; n < taken.length; n++) { const t = taken[n] * 5; if (nowM >= t && nowM < t + 10) { idx = n; break; } }
+  const curW = Math.floor((cairoNow.getHours() * 60 + cairoNow.getMinutes()) / 5);
+  const idx = taken.indexOf(curW);
   if (idx < 0) continue;
   const lid = 'zekr-' + idx;
   const hr = cairoNow.getHours();

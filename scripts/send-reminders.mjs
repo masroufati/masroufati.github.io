@@ -6,6 +6,9 @@ for (const [k, v] of Object.entries({ SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, V
   if (!v) { console.error('missing env ' + k); process.exit(1); }
 }
 webpush.setVapidDetails(VAPID_SUBJECT || 'mailto:admin@example.com', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+// every push goes out with Urgency: high so the push service delivers it immediately (also wakes a dozing phone)
+const _send = webpush.sendNotification.bind(webpush);
+webpush.sendNotification = (sub, payload, opts) => _send(sub, payload, Object.assign({ urgency: 'high', TTL: 3600 }, opts || {}));
 
 const H = { apikey: SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json' };
 if (!SUPABASE_SERVICE_ROLE_KEY.startsWith('sb_')) H.Authorization = 'Bearer ' + SUPABASE_SERVICE_ROLE_KEY;

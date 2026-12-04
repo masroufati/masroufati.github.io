@@ -102,6 +102,35 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('every:'))) {
   } catch (e) { console.error('every reminder error', e.message); }
 }
 
+// Custom-interval reminder: ev:<stepMinutes>:<fromHour>:<toHour> (5-minute grid, to is exclusive, 24 = midnight)
+for (const r of reminders.filter(x => String(x.debt_id).startsWith('ev:'))) {
+  const p = String(r.debt_id).split(':');
+  const stepB = Math.min(288, Math.max(1, Math.round((Number(p[1]) || 120) / 5)));
+  const fromB = Math.min(23, Math.max(0, Number(p[2]) || 0)) * 12;
+  const toB = Math.min(24, Math.max(1, Number(p[3]) || 22)) * 12;
+  const curB = Math.floor((cairoNow.getHours() * 60 + cairoNow.getMinutes()) / 5);
+  if (curB < fromB || curB >= toB || (curB - fromB) % stepB !== 0) continue;
+  const todayIso = iso(today);
+  const lid = 'ev-' + curB;
+  try {
+    const logged = await api(`push_log?select=id&device_token=eq.${encodeURIComponent(r.device_token)}&debt_id=eq.${lid}&due_date=eq.${todayIso}&stage=eq.daily`);
+    if (logged.length) continue;
+    const subs = await api(`push_subscriptions?select=id,endpoint,p256dh,auth&device_token=eq.${encodeURIComponent(r.device_token)}`);
+    let anyOk = false;
+    for (const s of subs) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: 'مصروفاتي 🌻', body: 'سجّلت مصاريفك النهارده؟ 📝', tag: 'masr-ev-' + todayIso + '-' + curB }), { TTL: 900 });
+        anyOk = true;
+      } catch (e) {
+        console.error('ev send failed', e.statusCode);
+        if (e.statusCode === 404 || e.statusCode === 410) await api(`push_subscriptions?id=eq.${s.id}`, { method: 'DELETE' }).catch(() => {});
+      }
+    }
+    console.log('ev reminder', curB, 'subs', subs.length, 'sent', anyOk);
+    if (anyOk) await api('push_log', { method: 'POST', body: JSON.stringify({ device_token: r.device_token, debt_id: lid, due_date: todayIso, stage: 'daily' }) }).catch(() => {});
+  } catch (e) { console.error('ev reminder error', e.message); }
+}
+
 // Daily "log your expenses" reminder: the device only stores a time marker (daily:HH), no name or amounts
 for (const r of reminders.filter(x => String(x.debt_id).startsWith('daily:'))) {
   const hh = Number(String(r.debt_id).slice(6));
@@ -136,12 +165,16 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('zekr:'))) {
   // windows = the 5-minute slots inside the chosen hours; pick `cap` distinct ones, stable per device and day
   const wins = [];
   for (let w = fromH * 12; w < Math.min(288, toH * 12); w++) wins.push(w);
-  const cap = Math.min(Math.max(1, Number(parts[4]) || 10), wins.length);
+  const everyM = Number(parts[1]) || 0;
+  const stepB = Math.round(everyM / 5);
+  const fixed = stepB >= 1 ? wins.filter(w => (w - fromH * 12) % stepB === 0) : null;
+  const cap = fixed ? fixed.length : Math.min(Math.max(1, Number(parts[4]) || 10), wins.length);
   let seed = 2166136261;
   for (const ch of String(r.device_token) + todayIso) { seed ^= ch.charCodeAt(0); seed = Math.imul(seed, 16777619) >>> 0; }
   const rnd = () => { seed = (Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 13), 3266489909); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
   const taken = [];
   let guard = 0;
+  if (fixed) taken.push(...fixed);
   while (taken.length < cap && guard++ < 50000) {
     const s = wins[Math.floor(rnd() * wins.length)];
     if (!taken.includes(s)) taken.push(s);

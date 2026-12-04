@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<style id="appshell-fix">html,body{overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}</style>
+<style id="appshell-fix">html,body{overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}.sch{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;margin:2px 2px 10px}.sch label{display:flex;flex-direction:column;gap:4px;min-width:0}.sch span{font-size:12px;color:var(--ink2)}.sch select{font-size:14px;padding:9px 8px;padding-inline-end:24px;background-position:right 8px center}
+</style>
 <title>Masroufati</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f5f5f2">
@@ -445,7 +446,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v339';
+const APP_V='v340';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
@@ -878,7 +879,7 @@ try{localStorage.setItem(PUSHFLAG,'0')}catch(_){}pushSubOK=false;render()}
 async function syncPushReminders(force){try{
 if(!supa||!pushOn())return;
 const now=Date.now();if(!force){const last=Number(localStorage.getItem(PUSHSYNC)||'0');if(now-last<216e5)return}
-const rows=S.debts.filter(d=>d.due&&d.paid<d.total).map(d=>({device_token:dtok(),debt_id:String(d.id),name:String(d.name||'').slice(0,120),installment:d.installment||0,due_day:Math.min(28,Math.max(1,Number(d.due)||0))}));if(S.dr&&S.dr.on)rows.push({device_token:dtok(),debt_id:'every:2:8:23',name:'',installment:0,due_day:1});if(S.wk&&S.wk.on)rows.push({device_token:dtok(),debt_id:'week:18',name:'',installment:0,due_day:1});if(S.az&&S.az.on){const c=azCfg();rows.push({device_token:dtok(),debt_id:'zekr:'+c.every+':'+c.from+':'+c.to+':'+c.cap,name:'',installment:0,due_day:1})}
+const rows=S.debts.filter(d=>d.due&&d.paid<d.total).map(d=>({device_token:dtok(),debt_id:String(d.id),name:String(d.name||'').slice(0,120),installment:d.installment||0,due_day:Math.min(28,Math.max(1,Number(d.due)||0))}));if(S.dr&&S.dr.on){const c=schCfg('dr');rows.push({device_token:dtok(),debt_id:'ev:'+c.every+':'+c.from+':'+c.to,name:'',installment:0,due_day:1})}if(S.wk&&S.wk.on)rows.push({device_token:dtok(),debt_id:'week:18',name:'',installment:0,due_day:1});if(S.az&&S.az.on){const c=azCfg();rows.push({device_token:dtok(),debt_id:'zekr:'+c.every+':'+c.from+':'+c.to+':'+c.cap,name:'',installment:0,due_day:1})}
 const r=await supa.rpc('push_set_reminders',{p_token:dtok(),p_rows:rows});if(r.error)throw r.error
 try{localStorage.setItem(PUSHSYNC,String(now));localStorage.removeItem('masroufati.syncErr')}catch(_){}}catch(e){try{localStorage.setItem('masroufati.syncErr',String((e&&e.message)||e).slice(0,80))}catch(_){}}}
 setTimeout(()=>{try{const q=new URLSearchParams(location.search).get('go');if(q&&registered()&&tabsList().some(t=>t[0]===q)){tab=q;render()}}catch(_){}},400);
@@ -922,17 +923,23 @@ Object.assign(EN,{"أذكار وتسبيح على مدار اليوم": "Adhkar 
 Object.assign(EN,{'تواصل معنا':'Contact us'});
 Object.assign(EN,{'ذكر كل شوية طول اليوم، حوالي ٥٠ في اليوم':'A dhikr every little while all day, about 50 a day','ذكر طول اليوم من غير عدد ثابت، مش أقل من ٢٠٠ في اليوم':'Dhikr through the day, no fixed number, never fewer than 200 a day','فكّرني أسجل مصاريفي كل ساعتين':'Remind me to log my expenses every two hours','هيجيلك تنبيه كل ساعتين، من ٨ الصبح لحد ١١ بالليل.':'You get a nudge every two hours, from 8 AM to 11 PM.'});
 Object.assign(EN,{'الافتراضي':'Default','شاي بالحليب':'Milky tea','إحساس عميق':'Deep feeling','ألوان سايحة':'Fluid colors','السر':'The secret'});
+Object.assign(EN,{'كل قد إيه':'How often','من الساعة':'From','لحد الساعة':'Until','فكّرني أسجل مصاريفي':'Remind me to log my expenses','ذكر طول اليوم، وانت تحدد كل قد إيه':'Adhkar through the day, you choose how often'});
 Object.assign(EN,{'جدول أقساط':'Installment schedule','أول شهر':'First month','مبالغ الأقساط (فاصلة بين كل قسط)':'Installment amounts (comma between each)','المبلغ الكلي بيتحسب لوحده.':'The total is calculated for you.','متأخر':'Overdue','الأقساط':'Installments'});
 Object.assign(EN,{'سجّل دفعة':'Record payment','المبلغ':'Amount','سداد':'Payment'});
 Object.assign(EN,{'أقساط ثابتة':'Fixed installments','ديون مفتوحة':'Open debts','الإجمالي':'Total'});
 Object.assign(EN,{"أقساط":"Installments","ديون مفتوحة":"Open debts","دين مفتوح":"Open debt","قسط":"Installment","الدين بتاع إيه؟":"What is the debt for?","القسط بتاع إيه؟":"What is the installment for?","مفيش ديون مفتوحة.":"No open debts.","مفيش أقساط متسجلة  لو عندك قسط، سجله هنا عشان يفضل قدامك.":"No installments yet. Add one here to keep it in view."});
 Object.assign(EN,{"مشكلة في مزامنة التذكيرات:":"Reminder sync problem:"});
 function hLab(h){return S.lang==='en'?(h%12||12)+(h<12?' AM':' PM'):h<12?h+' '+'الصبح':h===12?'12 الضهر':(h-12)+' '+'بالليل'}
-function drRows(){const d=S.dr||{};let note='';if(d.on)note=`<div class="mini" style="margin:2px 2px 8px;line-height:1.7">${T('هيجيلك تنبيه كل ساعتين، من ٨ الصبح لحد ١١ بالليل.')}</div>`;return ntRow('drToggle()','📝',T('تذكير يومي'),T('فكّرني أسجل مصاريفي كل ساعتين'),!!d.on)+note}
+const SCH_EV=[5,10,15,20,30,45,60,120,180,240,360,480,720];
+function schCfg(k){if(k==='az'){const a=S.az||{};return{every:Number(a.every)>=5?Number(a.every):5,from:a.from!=null?Number(a.from):5,to:a.to!=null?Number(a.to):24}}const d=S.dr||{};return{every:Number(d.every)>=5?Number(d.every):120,from:d.from!=null?Number(d.from):8,to:d.to!=null?Number(d.to):22}}
+function evLab(m){const en=S.lang==='en';if(m<60)return en?'Every '+m+' min':'كل '+m+(m===5||m===10?' دقايق':' دقيقة');const h=m/60;if(en)return h===1?'Every hour':'Every '+h+' hours';return h===1?'كل ساعة':h===2?'كل ساعتين':'كل '+h+(h<=10?' ساعات':' ساعة')}
+function schSet(k,f,v){const o=k==='az'?(S.az=S.az||{}):(S.dr=S.dr||{});o[f]=Number(v);const c=schCfg(k);if(f==='from'&&c.to<=c.from)o.to=Math.min(24,c.from+1);if(f==='to'&&c.from>=c.to)o.from=Math.max(0,c.to-1);save();try{syncPushReminders(true)}catch(_){}render()}
+function schUi(k){const c=schCfg(k);const hs=(sel,mx)=>{let o='';for(let h=(mx?1:0);h<=(mx?24:23);h++)o+=`<option value="${h}"${h===sel?' selected':''}>${h===24?(S.lang==='en'?'12 AM':'12 بالليل'):hLab(h)}</option>`;return o};const ev=SCH_EV.includes(c.every)?SCH_EV:SCH_EV.concat([c.every]).sort((a,b)=>a-b);return `<div class="sch"><label><span>${T('كل قد إيه')}</span><select onchange="schSet('${k}','every',this.value)">${ev.map(m=>`<option value="${m}"${m===c.every?' selected':''}>${evLab(m)}</option>`).join('')}</select></label><label><span>${T('من الساعة')}</span><select onchange="schSet('${k}','from',this.value)">${hs(c.from,0)}</select></label><label><span>${T('لحد الساعة')}</span><select onchange="schSet('${k}','to',this.value)">${hs(c.to,1)}</select></label></div>`}
+function drRows(){const d=S.dr||{};return ntRow('drToggle()','📝',T('تذكير يومي'),T('فكّرني أسجل مصاريفي'),!!d.on)+(d.on?schUi('dr'):'')}
 function drToggle(){S.dr=S.dr||{h:20};S.dr.on=!S.dr.on;if(!S.dr.h)S.dr.h=20;save();try{syncPushReminders(true)}catch(_){}render()}
 function drHour(v){S.dr=S.dr||{on:false};S.dr.h=Math.min(23,Math.max(0,Number(v)||20));save();try{syncPushReminders(true)}catch(_){}render()}
-function azCfg(){return{every:0,cap:220,from:5,to:24}}
-function azRows(){const a=S.az||{};return ntRow('azToggle()','🕌',T('أذكار'),T('ذكر طول اليوم من غير عدد ثابت، مش أقل من ٢٠٠ في اليوم'),!!a.on)}
+function azCfg(){const c=schCfg('az');return{every:c.every,cap:0,from:c.from,to:c.to}}
+function azRows(){const a=S.az||{};return ntRow('azToggle()','🕌',T('أذكار'),T('ذكر طول اليوم، وانت تحدد كل قد إيه'),!!a.on)+(a.on?schUi('az'):'')}
 function wkStore(){if(!S.wk)return;const days={},cats={},t=today();for(let i=0;i<14;i++){const d=iso(new Date(t.getFullYear(),t.getMonth(),t.getDate()-i));days[d]=0;cats[d]={}}for(const e of S.expenses){if(e.d in days){days[e.d]+=e.amount;const c=T(e.category);cats[e.d][c]=(cats[e.d][c]||0)+e.amount}}idbPut('weekly',{on:!!S.wk.on,days,cats,cn:cname(curc()),lang:S.lang})}
 function wkRows(){const a=S.wk||{};return ntRow('wkToggle()','📅',T('ملخص الجمعة'),T('ملخص مصاريف أسبوعك كل جمعة بالليل'),!!a.on)}
 function wkToggle(){S.wk=S.wk||{};S.wk.on=!S.wk.on;save();wkStore();try{syncPushReminders(true)}catch(_){}render()}

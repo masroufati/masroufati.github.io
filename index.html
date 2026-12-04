@@ -52,12 +52,12 @@ html.glass .card.hero{background:linear-gradient(135deg,rgba(15,118,110,.92),rgb
 .note{transition:color .2s}html.bgd .note{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.7)}html.bgd.glass .card{background:rgba(14,20,24,max(0,var(--ga,.5)))!important;border-color:rgba(255,255,255,.16)!important;--ink:#f3f6f7;--ink2:#d3dce0;--line:rgba(255,255,255,.22);color:#f3f6f7}html.bgd.glass .card{--inp:rgba(0,0,0,.38)}html.bgd.glass #fpk{--card:#141a1e;--bg:#0e1418;background:#141a1e!important;border-color:rgba(255,255,255,.22)!important}html.bgd.glass .ntrow{background:rgba(255,255,255,.08)}html.bgd.glass .ntrow .nic{background:rgba(255,255,255,.16)}html.bgd.glass .card input,html.bgd.glass .card select,html.bgd.glass .card textarea{background-color:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.22)}html.bgd.glass .card .hero,html.bgd.glass .hero{color:#fff}
 html.bgd .onbg{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.7)}html.bgd .onbgp{color:#8ff0e4!important;border-color:#8ff0e4!important;background:rgba(0,0,0,.4)!important}html.bgd .onbgb{border-color:rgba(255,255,255,.7)!important;background:rgba(0,0,0,.35)!important;text-shadow:none}
 html.glass .top{backdrop-filter:blur(var(--gbt,10px));-webkit-backdrop-filter:blur(var(--gbt,10px))}html.glass .tabs{backdrop-filter:blur(var(--gbb,10px));-webkit-backdrop-filter:blur(var(--gbb,10px))}
-html.glass.bgd .top{background:rgba(14,20,24,clamp(0,calc(.58 + var(--gdt,0)),.95))}
-html.glass[data-t=dark] .top{background:rgba(15,20,23,clamp(0,calc(.88 + var(--gdt,0)),.97))}
-html.glass:not(.bgd):not([data-t=dark]) .top{background:rgba(245,247,244,clamp(0,calc(.78 + var(--gdt,0)),.97))}
-html.glass.bgd .tabs{background:rgba(14,20,24,clamp(0,calc(.78 + var(--gdb,0)),.97))}
-html.glass[data-t=dark] .tabs{background:rgba(20,26,29,clamp(0,calc(.95 + var(--gdb,0)),.98))}
-html.glass:not(.bgd):not([data-t=dark]) .tabs{background:rgba(255,255,255,clamp(0,calc(.92 + var(--gdb,0)),.98))}
+html.glass.bgd .top{background:rgba(14,20,24,clamp(0,calc(.58 * var(--gdt,1)),.95))}
+html.glass[data-t=dark] .top{background:rgba(15,20,23,clamp(0,calc(.88 * var(--gdt,1)),.97))}
+html.glass:not(.bgd):not([data-t=dark]) .top{background:rgba(245,247,244,clamp(0,calc(.78 * var(--gdt,1)),.97))}
+html.glass.bgd .tabs{background:rgba(14,20,24,clamp(0,calc(.78 * var(--gdb,1)),.97))}
+html.glass[data-t=dark] .tabs{background:rgba(20,26,29,clamp(0,calc(.95 * var(--gdb,1)),.98))}
+html.glass:not(.bgd):not([data-t=dark]) .tabs{background:rgba(255,255,255,clamp(0,calc(.92 * var(--gdb,1)),.98))}
 html.bgd.glass .cf .mini,html[data-t=dark] .cf .mini{color:#ffb3aa!important}
 html.bgd.glass button.b.g[style*="background:#fff"]{background:rgba(255,255,255,.1)!important;color:#7fe6da!important;border-color:#5fd3c6!important}
 html.bgd.glass .ntrow .nic{background:rgba(255,255,255,.12)}
@@ -428,7 +428,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v284';
+const APP_V='v285';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
@@ -557,10 +557,10 @@ function glassOn(){try{return localStorage.getItem('masroufati.glass.v1')==='1'}
 function toggleGlass(){try{localStorage.setItem('masroufati.glass.v1',glassOn()?'0':'1')}catch(_){}render()}
 function glassLvl(){try{const v=parseInt(localStorage.getItem('masroufati.glassv.v1'),10);return v>=10&&v<=100?v:50}catch(_){return 50}}
 function barLvl(k){try{const v=parseInt(localStorage.getItem('masroufati.glass'+k+'.v1'),10);return v>=10&&v<=100?v:50}catch(_){return 50}}
-function applyBars(){const R=document.documentElement.style;['t','b'].forEach(k=>{const v=barLvl(k);R.setProperty('--gd'+k,((0.5-v/100)*2).toFixed(2));R.setProperty('--gb'+k,Math.max(5,10-(v-10)/16)+'px')})}
+function applyBars(){const R=document.documentElement.style;['t','b'].forEach(k=>{const v=barLvl(k);R.setProperty('--gd'+k,(Math.max(0,+glA(v))/0.5).toFixed(2));R.setProperty('--gb'+k,Math.max(5,10-(v-10)/16)+'px')})}
 function setBarLvl(k,v){v=Math.max(10,Math.min(100,parseInt(v,10)||50));try{localStorage.setItem('masroufati.glass'+k+'.v1',String(v))}catch(_){}applyBars();const l=document.getElementById('glv'+k);if(l)l.textContent=glvTxt(v)}
 function setGlassLvl(v){v=Math.max(10,Math.min(100,parseInt(v,10)||50));try{localStorage.setItem('masroufati.glassv.v1',String(v))}catch(_){}document.documentElement.style.setProperty('--ga',glA(v));const l=document.getElementById('glv');if(l)l.textContent=glvTxt(v)}
-function glA(v){return (v<=50?1-v/100:v<=90?0.5-(v-50)*0.011:0.06-(v-90)*0.005).toFixed(2)}
+function glA(v){const P=[[10,.75],[30,.35],[50,.12],[60,.07],[90,.03],[100,0]];for(let i=1;i<P.length;i++){if(v<=P[i][0]){const a=P[i-1],b=P[i];return (a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0])).toFixed(2)}}return '0.00'}
 function glvTxt(v){return v+'% · '+T(v<35?'شفافية قليلة':v<65?'شفافية متوسطة':'شفافية عالية')}
 function bgDim(){try{const v=parseInt(localStorage.getItem('masroufati.bgdim.v1'),10);return v>=0&&v<=80?v:10}catch(_){return 10}}
 function setBgDim(v){v=Math.max(0,Math.min(80,parseInt(v,10)||0));try{localStorage.setItem('masroufati.bgdim.v1',String(v))}catch(_){}applyBg();const l=document.getElementById('bdv');if(l)l.textContent=v+'%'}

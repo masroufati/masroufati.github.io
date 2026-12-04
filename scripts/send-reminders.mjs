@@ -1,5 +1,8 @@
 import { createRequire } from 'module';
-const webpush = createRequire(import.meta.url)('web-push');
+// web-push ships as an ES module (4.x), so its exports are read-only: wrap them, never patch them
+let webpush;
+try { webpush = createRequire(import.meta.url)('web-push'); }
+catch (e) { webpush = await import('web-push'); }
 
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT } = process.env;
 for (const [k, v] of Object.entries({ SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY })) {
@@ -7,8 +10,14 @@ for (const [k, v] of Object.entries({ SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, V
 }
 webpush.setVapidDetails(VAPID_SUBJECT || 'mailto:admin@example.com', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 // every push goes out with Urgency: high so the push service delivers it immediately (also wakes a dozing phone)
-const _send = webpush.sendNotification.bind(webpush);
-webpush.sendNotification = (sub, payload, opts) => _send(sub, payload, Object.assign({ urgency: 'high', TTL: 3600 }, opts || {}));
+const sendNotification = (sub, payload, opts) => {
+  const o = Object.assign({ urgency: 'high', TTL: 3600 }, opts || {});
+  try { return webpush.sendNotification(sub, payload, o); }
+  catch (e) {
+    if (/urgency/i.test(String(e && e.message))) return webpush.sendNotification(sub, payload, opts || {});
+    throw e;
+  }
+};
 
 const H = { apikey: SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json' };
 if (!SUPABASE_SERVICE_ROLE_KEY.startsWith('sb_')) H.Authorization = 'Bearer ' + SUPABASE_SERVICE_ROLE_KEY;
@@ -59,7 +68,7 @@ for (const r of (cairoNow.getHours() >= 7 ? reminders : [])) {
   let anyOk = false;
   for (const s of subs) {
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload);
+      await sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload);
       anyOk = true;
       console.log('sent', r.debt_id, stage, '->', s.endpoint.slice(-12));
     } catch (e) {
@@ -93,7 +102,7 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('every:'))) {
     let anyOk = false;
     for (const s of subs) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: 'مصروفاتي 🌻', body: 'سجّلت مصاريفك النهارده؟ 📝', tag: 'masr-every-' + todayIso + '-' + hr }));
+        await sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: 'مصروفاتي 🌻', body: 'سجّلت مصاريفك النهارده؟ 📝', tag: 'masr-every-' + todayIso + '-' + hr }));
         anyOk = true;
       } catch (e) {
         console.error('every send failed', e.statusCode);
@@ -122,7 +131,7 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('ev:'))) {
     let anyOk = false;
     for (const s of subs) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: 'مصروفاتي 🌻', body: 'سجّلت مصاريفك النهارده؟ 📝', tag: 'masr-ev-' + todayIso + '-' + curB }), { TTL: 900 });
+        await sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: 'مصروفاتي 🌻', body: 'سجّلت مصاريفك النهارده؟ 📝', tag: 'masr-ev-' + todayIso + '-' + curB }), { TTL: 900 });
         anyOk = true;
       } catch (e) {
         console.error('ev send failed', e.statusCode);
@@ -147,7 +156,7 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('daily:'))) {
     let anyOk = false;
     for (const s of subs) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: 'مصروفاتي 🌻', body: 'سجّلت مصروفاتك النهارده؟ 📝', tag: 'masr-daily-' + todayIso }));
+        await sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: 'مصروفاتي 🌻', body: 'سجّلت مصروفاتك النهارده؟ 📝', tag: 'masr-daily-' + todayIso }));
         anyOk = true;
       } catch (e) {
         console.error('daily send failed', e.statusCode);
@@ -199,7 +208,7 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('zekr:'))) {
     let anyOk = false;
     for (const s of subs) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ k: slot, tag: 'masr-zekr-' + todayIso + '-' + idx }), { TTL: 900 });
+        await sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ k: slot, tag: 'masr-zekr-' + todayIso + '-' + idx }), { TTL: 900 });
         anyOk = true;
       } catch (e) {
         console.error('zekr send failed', e.statusCode);
@@ -223,7 +232,7 @@ for (const r of reminders.filter(x => String(x.debt_id).startsWith('week:'))) {
     let anyOk = false;
     for (const s of subs) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ k: 'w', tag: 'masr-week-' + todayIso }), { TTL: 21600 });
+        await sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ k: 'w', tag: 'masr-week-' + todayIso }), { TTL: 21600 });
         anyOk = true;
       } catch (e) {
         console.error('week send failed', e.statusCode);
@@ -244,7 +253,7 @@ try {
     let ok = false;
     for (const s of osubs) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: 'مصروفاتي 🌻', body: n === 1 ? 'مستخدم جديد سجّل في التطبيق' : n + ' مستخدمين جدد سجّلوا في التطبيق', tag: 'masr-newreg' }));
+        await sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: 'مصروفاتي 🌻', body: n === 1 ? 'مستخدم جديد سجّل في التطبيق' : n + ' مستخدمين جدد سجّلوا في التطبيق', tag: 'masr-newreg' }));
         ok = true;
       } catch (e) {
         console.error('owner send failed', e.statusCode);
@@ -270,7 +279,7 @@ try {
       const body = n === 1 ? 'وصلك اقتراح جديد في التطبيق 💬' : 'وصلك ' + n + ' اقتراحات جديدة في التطبيق 💬';
       for (const s of osubs) {
         try {
-          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: 'مصروفاتي 🌻', body, tag: 'masr-newsugg' }));
+          await sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: 'مصروفاتي 🌻', body, tag: 'masr-newsugg' }));
           ok = true;
         } catch (e) {
           console.error('suggestion send failed', e.statusCode);

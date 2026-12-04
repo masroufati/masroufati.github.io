@@ -310,7 +310,7 @@ function syncDaily(){try{if(!registered())return;const c=calc();if(!(c.avail>0))
 let dnMsg='';
 async function dnToggle(){if(S.dn){S.dn=false;save();try{const r=await navigator.serviceWorker.ready;if(r.periodicSync)await r.periodicSync.unregister('daily-left')}catch(_){}dnMsg='';syncDaily();render();return}
 if(!('Notification' in window)){dnMsg=T('المتصفح ده مش بيدعم الإشعارات.');render();return}
-let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();if(p!=='granted'){dnMsg=T('الإشعارات مقفولة من المتصفح. افتحها من إعدادات الموقع الأول.');render();return}
+let p=Notification.permission;if(p==='default'){try{p=await Notification.requestPermission()}catch(_){}}if(p!=='granted'){dnMsg=p==='denied'?T('الإشعارات مقفولة. افتح إعدادات الموبايل > التطبيقات > مصروفاتي > الإشعارات واسمح بيها، وبعدين افتح التطبيق تاني.'):T('الإشعارات لسه مسموحش بيها. دوس «اسمح بالإشعارات» ووافق على الطلب اللي هيظهر.');render();return}
 S.dn=true;S.dnLast='';save();let bg=false;try{const r=await navigator.serviceWorker.ready;if(r.periodicSync){await r.periodicSync.register('daily-left',{minInterval:12*3600*1000});bg=true}}catch(_){}
 dnMsg=bg?T('اتفعّل. الإشعار هيظهر مرة في اليوم، وممكن يتأخر لما التطبيق يكون مقفول.'):T('اتفعّل. الإشعار هيظهر مرة في اليوم أول ما تفتح التطبيق، لأن موبايلك مش بيسمح بالتنبيه والتطبيق مقفول.');syncDaily();render()}
 function dailyCard(){return `<div class="card"><h2>${T('تنبيه المتاح اليومي')} ☀️</h2><button type="button" class="b ${S.dn?'g':''}" style="width:100%;margin-top:0" onclick="dnToggle()">${S.dn?T('وقّف التنبيه اليومي'):T('فعّل التنبيه اليومي')}</button>${dnMsg?`<div class="mini" style="margin-top:8px">${dnMsg}</div>`:''}</div>`}
@@ -441,7 +441,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v315';
+const APP_V='v316';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
@@ -654,7 +654,7 @@ function wxUpdate(){
  } else ip();
 }
 window.addEventListener('online',function(){try{wxUpdate()}catch(_){}});
-Object.assign(EN,{"صحو":"Clear","صحو غالباً":"Mostly clear","غيوم متفرقة":"Partly cloudy","غيوم":"Cloudy","شبورة":"Fog","رذاذ":"Drizzle","مطر":"Rain","تلج":"Snow","مطر متقطع":"Showers","عواصف":"Thunderstorms","الطقس في الشريط العلوي":"Weather in the top bar","لو شغّلته، بتظهر أيقونة صغيرة جنب «فاضل» في الشريط اللي فوق: شكل الجو ودرجة الحرارة في مكانك، والشكل بيتحرك على حسب الجو (شمس، سحاب، مطر، شبورة). التطبيق بياخد موقعك التقريبي لوحده كل ما تفتحه، مش محتاج تكتب مدينة. لو رفضت إذن الموقع، بيستعمل تقدير تقريبي من الشبكة. الإحداثيات دي بتتبعت لخدمة طقس مجانية على النت (Open-Meteo) عشان ترجّع درجة الحرارة، ومفيش حاجة تانية بتتبعت معاها. لو النت قطع، بتفضل آخر قراءة ظاهرة.":"Turn it on and a small icon appears next to \"Left\" in the top bar: the weather and temperature where you are, and the shape moves with the weather (sun, cloud, rain, fog). The app takes your approximate location by itself every time you open it, so you do not type a city. If you refuse the location permission, it uses a rough estimate from the network. Those coordinates go to a free weather service on the internet (Open-Meteo) to get the temperature, and nothing else is sent with them. If the internet is off, the last reading stays visible.","ولو شغّلت «الطقس في الشريط العلوي»، التطبيق بياخد موقعك التقريبي (إحداثيات) ويبعته لخدمة طقس مجانية على النت عشان يجيب درجة الحرارة.":"If you turn on \"Weather in the top bar\", the app takes your approximate location (coordinates) and sends it to a free weather service on the internet to get the temperature."});
+Object.assign(EN,{"الإشعارات مقفولة. افتح إعدادات الموبايل > التطبيقات > مصروفاتي > الإشعارات واسمح بيها، وبعدين افتح التطبيق تاني.":"Notifications are blocked. Open phone Settings > Apps > Masroufati > Notifications and allow them, then open the app again.","الإشعارات لسه مسموحش بيها. دوس «اسمح بالإشعارات» ووافق على الطلب اللي هيظهر.":"Notifications are not allowed yet. Tap \"Allow notifications\" and accept the prompt.","اسمح بالإشعارات":"Allow notifications","صحو":"Clear","صحو غالباً":"Mostly clear","غيوم متفرقة":"Partly cloudy","غيوم":"Cloudy","شبورة":"Fog","رذاذ":"Drizzle","مطر":"Rain","تلج":"Snow","مطر متقطع":"Showers","عواصف":"Thunderstorms","الطقس في الشريط العلوي":"Weather in the top bar","لو شغّلته، بتظهر أيقونة صغيرة جنب «فاضل» في الشريط اللي فوق: شكل الجو ودرجة الحرارة في مكانك، والشكل بيتحرك على حسب الجو (شمس، سحاب، مطر، شبورة). التطبيق بياخد موقعك التقريبي لوحده كل ما تفتحه، مش محتاج تكتب مدينة. لو رفضت إذن الموقع، بيستعمل تقدير تقريبي من الشبكة. الإحداثيات دي بتتبعت لخدمة طقس مجانية على النت (Open-Meteo) عشان ترجّع درجة الحرارة، ومفيش حاجة تانية بتتبعت معاها. لو النت قطع، بتفضل آخر قراءة ظاهرة.":"Turn it on and a small icon appears next to \"Left\" in the top bar: the weather and temperature where you are, and the shape moves with the weather (sun, cloud, rain, fog). The app takes your approximate location by itself every time you open it, so you do not type a city. If you refuse the location permission, it uses a rough estimate from the network. Those coordinates go to a free weather service on the internet (Open-Meteo) to get the temperature, and nothing else is sent with them. If the internet is off, the last reading stays visible.","ولو شغّلت «الطقس في الشريط العلوي»، التطبيق بياخد موقعك التقريبي (إحداثيات) ويبعته لخدمة طقس مجانية على النت عشان يجيب درجة الحرارة.":"If you turn on \"Weather in the top bar\", the app takes your approximate location (coordinates) and sends it to a free weather service on the internet to get the temperature."});
 function pickBgPreset(i){try{localStorage.setItem(BGK,'preset:'+i)}catch(_){}applyBg();render()}
 function setBg(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{localStorage.setItem(BGK,c.toDataURL('image/jpeg',.72))}catch(e){alert(T('مش قادر أحفظ على الموبايل. تأكد إن التخزين مش ممتلي.'));return}applyBg();render()};im.src=r.result};r.readAsDataURL(f)}
 function clearBg(){try{localStorage.removeItem(BGK)}catch(_){}applyBg();render()}
@@ -798,23 +798,39 @@ const pushOn=()=>{try{return localStorage.getItem(PUSHFLAG)==='1'}catch(_){retur
 function b64u(b){const s=atob(b.replace(/-/g,'+').replace(/_/g,'/'));const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
 function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
 let pushBusy='',pushErr='';
+let pushSubOK=null,pushSwOK=null,pushSig='';
+function pushPermState(){try{return pushSupported()?Notification.permission:'unsupported'}catch(_){return 'unknown'}}
+function pushPermMsg(){const p=pushPermState();return p==='denied'?T('الإشعارات مقفولة. افتح إعدادات الموبايل > التطبيقات > مصروفاتي > الإشعارات واسمح بيها، وبعدين افتح التطبيق تاني.'):p==='default'?T('الإشعارات لسه مسموحش بيها. دوس «اسمح بالإشعارات» ووافق على الطلب اللي هيظهر.'):''}
+let pushStatusSig='';
+async function pushStatus(){try{
+if(!pushSupported())return;
+const p=Notification.permission;
+try{const reg=await navigator.serviceWorker.ready;pushSwOK=true;const sb=await reg.pushManager.getSubscription();pushSubOK=!!sb}catch(_){pushSwOK=false;pushSubOK=false}
+if(p==='granted'){if(pushErr===T('الإشعارات مقفولة. افتح إعدادات الموبايل > التطبيقات > مصروفاتي > الإشعارات واسمح بيها، وبعدين افتح التطبيق تاني.')||pushErr===T('الإشعارات لسه مسموحش بيها. دوس «اسمح بالإشعارات» ووافق على الطلب اللي هيظهر.')||pushErr===T('الإشعارات مقفولة من المتصفح. افتحها من إعدادات الموقع الأول.'))pushErr='';if(dnMsg===T('الإشعارات مقفولة. افتح إعدادات الموبايل > التطبيقات > مصروفاتي > الإشعارات واسمح بيها، وبعدين افتح التطبيق تاني.')||dnMsg===T('الإشعارات لسه مسموحش بيها. دوس «اسمح بالإشعارات» ووافق على الطلب اللي هيظهر.')||dnMsg===T('الإشعارات مقفولة من المتصفح. افتحها من إعدادات الموقع الأول.'))dnMsg=''}
+const sig=p+'|'+pushSubOK+'|'+pushSwOK+'|'+pushOn();
+if(sig!==pushStatusSig){pushStatusSig=sig;if(tab==='profile')render()}
+}catch(_){}}
+async function pushAsk(){if(pushBusy)return;pushBusy='on';pushErr='';render();try{await pushEnable()}catch(_){pushErr=T('حصلت مشكلة. جرب تاني.')}pushBusy='';try{await pushStatus()}catch(_){}render()}
 async function pushEnable(){try{
 if(!pushSupported()){pushErr=T('المتصفح ده مش بيدعم الإشعارات. على أندرويد افتح التطبيق من كروم.');return}
 if(!supa){pushErr=T('مفيش نت. جرب تاني لما النت يشتغل.');return}
-const p=await Notification.requestPermission();
-if(p!=='granted'){pushErr=T('الإشعارات مقفولة من المتصفح. افتحها من إعدادات الموقع الأول.');return}
+let p=Notification.permission;
+if(p==='default'){try{p=await Notification.requestPermission()}catch(_){}}
+if(p!=='granted'){pushErr=p==='denied'?T('الإشعارات مقفولة. افتح إعدادات الموبايل > التطبيقات > مصروفاتي > الإشعارات واسمح بيها، وبعدين افتح التطبيق تاني.'):T('الإشعارات لسه مسموحش بيها. دوس «اسمح بالإشعارات» ووافق على الطلب اللي هيظهر.');return}
 const reg=await navigator.serviceWorker.ready;
-const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PK)});
+let sub=await reg.pushManager.getSubscription();
+if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PK)});
 const j=sub.toJSON();
 const r=await supa.rpc('push_register',{p_token:dtok(),p_endpoint:sub.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
 if(r.error)throw r.error;
 try{localStorage.setItem(PUSHFLAG,'1')}catch(_){}
+pushSubOK=true;pushSwOK=true;
 syncPushReminders(true);
 render()}catch(e){pushErr=T('حصلت مشكلة. جرب تاني.')}}
 async function pushDisable(){try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
 if(sub){if(supa)await supa.rpc('push_unregister',{p_token:dtok(),p_endpoint:sub.endpoint});await sub.unsubscribe()}
 }catch(_){}
-try{localStorage.removeItem(PUSHFLAG)}catch(_){}render()}
+try{localStorage.setItem(PUSHFLAG,'0')}catch(_){}pushSubOK=false;render()}
 async function syncPushReminders(force){try{
 if(!supa||!pushOn())return;
 const now=Date.now();if(!force){const last=Number(localStorage.getItem(PUSHSYNC)||'0');if(now-last<216e5)return}
@@ -824,8 +840,11 @@ try{localStorage.setItem(PUSHSYNC,String(now));localStorage.removeItem('masroufa
 setTimeout(()=>{try{const q=new URLSearchParams(location.search).get('go');if(q&&registered()&&tabsList().some(t=>t[0]===q)){tab=q;render()}}catch(_){}},400);
 let pushHealAt=0;
 async function pushHeal(){try{
-if(!pushSupported()||!supa||!pushOn())return;
+if(!pushSupported()||!supa)return;
 if(Notification.permission!=='granted')return;
+let off=false;try{off=localStorage.getItem(PUSHFLAG)==='0'}catch(_){}
+if(off)return;
+const wasOn=pushOn();
 const now=Date.now();if(now-pushHealAt<6e5)return;
 pushHealAt=now;
 const reg=await navigator.serviceWorker.ready;
@@ -834,10 +853,12 @@ if(!sub){sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationSe
 const j=sub.toJSON();
 const r=await supa.rpc('push_register',{p_token:dtok(),p_endpoint:sub.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
 if(r&&r.error)throw r.error;
-if(fresh)syncPushReminders(true);
+try{localStorage.setItem(PUSHFLAG,'1')}catch(_){}
+pushSubOK=true;pushSwOK=true;
+if(fresh||!wasOn)syncPushReminders(true);
 }catch(e){pushHealAt=0}}
-function syncBoot(){try{syncPushReminders(true)}catch(_){}pushHeal()}
-setTimeout(syncBoot,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncPushReminders(false);pushHeal()}});
+function syncBoot(){try{syncPushReminders(true)}catch(_){}pushHeal();pushStatus()}
+setTimeout(syncBoot,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncPushReminders(false);pushHeal();pushStatus()}});
 Object.assign(EN,{'يوم التسجيل':'Day of the month'});
 Object.assign(EN,{'المهنة':'Occupation','طالب':'Student','طالبة':'Student','طالب/طالبة':'Student','موظف':'Employee','موظفة':'Employee','موظف/موظفة':'Employee','ربة منزل':'Homemaker','أخرى':'Other'});
 Object.assign(EN,{'يوم القبض':'Payday','الشهر الحالي:':'Current month:'});
@@ -865,12 +886,15 @@ function wkStore(){if(!S.wk)return;const days={},cats={},t=today();for(let i=0;i
 function wkRows(){const a=S.wk||{};return ntRow('wkToggle()','📅',T('ملخص الجمعة'),T('ملخص مصاريف أسبوعك كل جمعة بالليل'),!!a.on)}
 function wkToggle(){S.wk=S.wk||{};S.wk.on=!S.wk.on;save();wkStore();try{syncPushReminders(true)}catch(_){}render()}
 function azToggle(){S.az=S.az||{};S.az.on=!S.az.on;save();try{syncPushReminders(true)}catch(_){}render()}
-function notifCard(){const on=pushBusy?pushBusy==='on':pushOn(),sup=pushSupported();
+function notifCard(){const on=pushBusy?pushBusy==='on':pushOn(),sup=pushSupported(),perm=pushPermState();
+const syncE=(()=>{try{const e=localStorage.getItem('masroufati.syncErr');return e?T('مشكلة في مزامنة التذكيرات:')+' '+esc(e):''}catch(_){return ''}})();
+const stMsg=pushBusy?'':(pushErr||pushPermMsg())+syncE;
+const ask=sup&&perm==='default'&&!pushBusy?`<button type="button" class="b" style="width:100%;margin-top:8px" onclick="pushAsk()">${T('اسمح بالإشعارات')}</button>`:'';
+const diag=`<div class="mini" dir="ltr" style="margin-top:9px;font-size:10.5px;opacity:.55;letter-spacing:.2px">perm: ${perm} · sub: ${pushSubOK===null?'?':(pushSubOK?'yes':'no')} · sw: ${pushSwOK===null?'?':(pushSwOK?'ok':'no')}</div>`;
 return `<div class="card"><h2>${T('الإشعارات')} 🔔</h2>
 <div class="mini" style="margin:-4px 0 8px">${T('التطبيق يفتكرك بالقسط: تنبيه قبل الميعاد بيوم، وتنبيه يوم الميعاد نفسه.')}</div>
 ${sup?ntRow('pushToggle()','🔔',T('الإشعارات'),pushBusy?T(pushBusy==='on'?'جاري التفعيل…':'جاري الإيقاف…'):T('تنبيه قبل الميعاد بيوم، وتنبيه يوم الميعاد'),on):`<div class="mini">${T('المتصفح ده مش بيدعم الإشعارات. على أندرويد افتح التطبيق من كروم.')}</div>`}
-${sup&&on&&!pushBusy?drRows()+azRows()+wkRows():''}${ntRow('dnToggle()','☀️',T('المتاح اليومي'),T('إشعار كل يوم بكام تقدر تصرف النهارده'),!!S.dn)}${dnMsg?`<div class="mini" style="margin-top:6px">${dnMsg}</div>`:''}<div class="mini" id="pushMsg" style="margin-top:6px;color:var(--red,#c0392b)">${pushErr}${(()=>{try{const e=localStorage.getItem('masroufati.syncErr');return e?T('مشكلة في مزامنة التذكيرات:')+' '+esc(e):''}catch(_){return ''}})()}</div>
-</div>`}
+${sup&&on&&!pushBusy?drRows()+azRows()+wkRows():''}${ntRow('dnToggle()','☀️',T('المتاح اليومي'),T('إشعار كل يوم بكام تقدر تصرف النهارده'),!!S.dn)}${dnMsg?`<div class="mini" style="margin-top:6px">${dnMsg}</div>`:''}${ask}${stMsg?`<div class="mini" style="margin-top:6px;color:var(--red,#c0392b)">${stMsg}</div>`:''}${diag}</div>`}
 
 const ANS='msrft-41973570cb66db55';
 function pingReg(){try{if(!supa||isAdmin||localStorage.getItem('masroufati.pinged.v1')==='1')return;Promise.resolve(supa.rpc('ping_registration')).then(r=>{if(r&&!r.error)try{localStorage.setItem('masroufati.pinged.v1','1')}catch(_){}}).catch(()=>{})}catch(_){}}
@@ -879,7 +903,7 @@ function ownPrefs(){try{const j=JSON.parse(localStorage.getItem('masroufati.ownp
 function saveOwnPrefs(p){try{localStorage.setItem('masroufati.ownprefs.v1',JSON.stringify(p))}catch(_){}}
 function ntRow(h,ic,t,d,on){return `<button type="button" class="ntrow${on?' on':''}" role="switch" aria-checked="${on}" onclick="${h}"><span class="nic">${ic}</span><span class="nlb">${t}<span class="nd">${d}</span></span><span class="tgl"></span></button>`}
 function ownerNotifCard(){const p=ownPrefs();return `<div class="card cmp"><h2>${T('إشعارات الأدمن')} 🔔</h2>${ntRow("ownerToggle('nu')",'👤',T('مستخدم جديد'),T('لما حد جديد يسجّل في التطبيق'),p.nu)}${ntRow("ownerToggle('sg')",'💬',T('رسالة جديدة'),T('لما يوصلك اقتراح جديد'),p.sg)}<div class="mini" id="ownPushMsg" style="margin-top:6px;min-height:0"></div></div>`}
-async function pushToggle(){if(pushBusy)return;pushErr='';pushBusy=pushOn()?'off':'on';render();try{if(pushBusy==='off')await pushDisable();else await pushEnable()}catch(_){pushErr=T('حصلت مشكلة. جرب تاني.')}pushBusy='';render()}
+async function pushToggle(){if(pushBusy)return;pushErr='';pushBusy=pushOn()?'off':'on';render();try{if(pushBusy==='off')await pushDisable();else await pushEnable()}catch(_){pushErr=T('حصلت مشكلة. جرب تاني.')}pushBusy='';try{await pushStatus()}catch(_){}render()}
 async function ownerToggle(k){const m=$('ownPushMsg');const p=ownPrefs();const want=!p[k];
 try{const s0=await supa.auth.getSession();if(!(s0.data&&s0.data.session)){if(m)m.textContent=T('سجل دخول بإيميلك من كارت الاقتراحات تحت الأول.');return}}catch(_){if(m)m.textContent=T('مفيش نت. جرب تاني لما النت يشتغل.');return}
 try{

@@ -72,6 +72,36 @@ for (const r of (cairoNow.getHours() >= 7 ? reminders : [])) {
   }
 }
 
+// Every-N-hours reminder: the device stores only every:<step>:<from>:<to>
+for (const r of reminders.filter(x => String(x.debt_id).startsWith('every:'))) {
+  const p = String(r.debt_id).split(':');
+  const step = Math.min(12, Math.max(1, Number(p[1]) || 2));
+  const fromH = Math.min(23, Math.max(0, Number(p[2]) || 0));
+  const toH = Math.min(23, Math.max(1, Number(p[3]) || 23));
+  const hr = cairoNow.getHours();
+  if (hr < fromH || hr > toH) continue;
+  if ((hr - fromH) % step !== 0) continue;
+  const todayIso = iso(today);
+  const lid = 'every-' + hr;
+  try {
+    const logged = await api(`push_log?select=id&device_token=eq.${encodeURIComponent(r.device_token)}&debt_id=eq.${lid}&due_date=eq.${todayIso}&stage=eq.daily`);
+    if (logged.length) { console.log('every reminder already sent', hr); continue; }
+    const subs = await api(`push_subscriptions?select=id,endpoint,p256dh,auth&device_token=eq.${encodeURIComponent(r.device_token)}`);
+    let anyOk = false;
+    for (const s of subs) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: 'مصروفاتي 🌻', body: 'سجّلت مصاريفك النهارده؟ 📝', tag: 'masr-every-' + todayIso + '-' + hr }));
+        anyOk = true;
+      } catch (e) {
+        console.error('every send failed', e.statusCode);
+        if (e.statusCode === 404 || e.statusCode === 410) await api(`push_subscriptions?id=eq.${s.id}`, { method: 'DELETE' }).catch(() => {});
+      }
+    }
+    console.log('every reminder', hr, 'subs', subs.length, 'sent', anyOk);
+    if (anyOk) await api('push_log', { method: 'POST', body: JSON.stringify({ device_token: r.device_token, debt_id: lid, due_date: todayIso, stage: 'daily' }) }).catch(() => {});
+  } catch (e) { console.error('every reminder error', e.message); }
+}
+
 // Daily "log your expenses" reminder: the device only stores a time marker (daily:HH), no name or amounts
 for (const r of reminders.filter(x => String(x.debt_id).startsWith('daily:'))) {
   const hh = Number(String(r.debt_id).slice(6));

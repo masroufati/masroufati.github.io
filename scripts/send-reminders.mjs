@@ -1,4 +1,5 @@
 import { createRequire } from 'module';
+import { prDue, prFmt } from './prayer.mjs';
 // web-push ships as an ES module (4.x), so its exports are read-only: wrap them, never patch them
 let webpush;
 try { webpush = createRequire(import.meta.url)('web-push'); }
@@ -43,7 +44,7 @@ const reminders = await api('push_reminders?select=device_token,debt_id,name,ins
 console.log('reminders:', reminders.length);
 
 for (const r of (cairoNow.getHours() >= 7 ? reminders : [])) {
-  if (String(r.debt_id).startsWith('daily:') || String(r.debt_id).startsWith('zekr:') || String(r.debt_id).startsWith('week:')) continue;
+  if (String(r.debt_id).startsWith('daily:') || String(r.debt_id).startsWith('zekr:') || String(r.debt_id).startsWith('week:') || String(r.debt_id).startsWith('pray:')) continue;
   const day = Math.min(28, Math.max(1, Number(r.due_day) || 0));
   if (!day) continue;
   let due = new Date(today.getFullYear(), today.getMonth(), day);
@@ -292,3 +293,47 @@ try {
   }
 } catch (e) { console.error('suggestion alert error', e.message); }
 console.log('done');
+
+// Prayer times: the device stores only pray:<lat>:<lon>:<timezone>:<lang> (location rounded to 0.1 degree, about 10 km).
+// A run inside the 5 minutes before the adhan sends the notice (so it lands 0-5 min early); a late run (up to 10 min after) sends "now" instead. One message per prayer per day.
+const PRN = { fajr: ['الفجر', 'Fajr'], dhuhr: ['الظهر', 'Dhuhr'], asr: ['العصر', 'Asr'], maghrib: ['المغرب', 'Maghrib'], isha: ['العشاء', 'Isha'] };
+const PRDUA = {
+  fajr: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا',
+  dhuhr: 'رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِنْ ذُرِّيَّتِي رَبَّنَا وَتَقَبَّلْ دُعَاءِ',
+  asr: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+  maghrib: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ',
+  isha: 'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ'
+};
+for (const r of reminders.filter(x => String(x.debt_id).startsWith('pray:'))) {
+  try {
+    const p = String(r.debt_id).split(':');
+    const lat = Number(p[1]), lon = Number(p[2]), tz = p[3] || 'Africa/Cairo', en = p[4] === 'en';
+    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 66 || Math.abs(lon) > 180) continue;
+    const due = prDue(new Date(), lat, lon, tz);
+    if (!due || !due.length) continue;
+    const todayIso = iso(today);
+    for (const x of due) {
+      const lid = 'pray-' + x.k;
+      const logged = await api(`push_log?select=id&device_token=eq.${encodeURIComponent(r.device_token)}&debt_id=eq.${lid}&due_date=eq.${todayIso}&stage=eq.daily`);
+      if (logged.length) continue;
+      const subs = await api(`push_subscriptions?select=id,endpoint,p256dh,auth&device_token=eq.${encodeURIComponent(r.device_token)}`);
+      const nm = PRN[x.k][en ? 1 : 0], tm = prFmt(x.t);
+      const head = en
+        ? (x.late ? `It is time for ${nm} (${tm})` : `${nm} adhan is near, at ${tm}`)
+        : (x.late ? `حان الآن أذان ${nm} (${tm})` : `قرب أذان ${nm} الساعة ${tm}`);
+      const body = head + '\n' + (en ? 'Dua:' : 'دعاء:') + '\n' + PRDUA[x.k];
+      let anyOk = false;
+      for (const s of subs) {
+        try {
+          await sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: en ? 'Prayer times' : 'مواقيت الصلاة', body, tag: 'masr-pray-' + todayIso + '-' + x.k }), { TTL: 900 });
+          anyOk = true;
+        } catch (e) {
+          console.error('pray send failed', e.statusCode);
+          if (e.statusCode === 404 || e.statusCode === 410) await api(`push_subscriptions?id=eq.${s.id}`, { method: 'DELETE' }).catch(() => {});
+        }
+      }
+      console.log('prayer', x.k, x.late ? 'late' : 'early', 'subs', subs.length, 'sent', anyOk);
+      if (anyOk) await api('push_log', { method: 'POST', body: JSON.stringify({ device_token: r.device_token, debt_id: lid, due_date: todayIso, stage: 'daily' }) }).catch(() => {});
+    }
+  } catch (e) { console.error('prayer reminder error', e.message); }
+}

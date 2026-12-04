@@ -1,4 +1,4 @@
-const C='masroufati-v338';
+const C='masroufati-v339';
 const A=['./','./index.html','./manifest.webmanifest','./kufi-Regular.woff','./kufi-Bold.woff','./supabase.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
@@ -11,7 +11,7 @@ if(en){if(!s)b='No expenses logged this week. Remember to log what you spend.';e
 else{if(!s)b='ماسجلتش أي مصروف الأسبوع ده. افتكر تسجل اللي بتصرفه.';else{b='صرفت '+f(s)+' '+cn+' الأسبوع ده';b+=p>0?(s<p?' (أقل بـ '+f(p-s)+' من الأسبوع اللي فات)':s>p?' (أكتر بـ '+f(s-p)+' من الأسبوع اللي فات)':' (زي الأسبوع اللي فات)'):'';if(top)b+='. الأكتر: '+top;if(nd>0)b+='. '+nd+' أيام من غير صرف'}}
 return{title:en?'Your week 📅':'ملخص أسبوعك 📅',body:b,en}}
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){}
-e.waitUntil((async()=>{let title=d.title||'مصروفاتي 🌻',body=d.body||'',en=false,img='';if(d.k&&ADH[d.k]){let k=d.k;try{const h=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hour12:false,timeZone:'Africa/Cairo'}).format(new Date()))%24;if(k==='m'&&!(h>=5&&h<11))k='r';if(k==='e'&&!(h>=16&&h<22))k='r'}catch(_){}title=ADT[k];const L=ADH[k];const ix=Math.floor(Math.random()*L.length);body=L[ix];img='./adh/'+k+'-'+ix+'.png'}
+e.waitUntil((async()=>{let title=d.title||'مصروفاتي 🌻',body=d.body||'',en=false,img='';if(d.k&&ADH[d.k]){let k=d.k;try{const h=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hour12:false,timeZone:'Africa/Cairo'}).format(new Date()))%24;if(k==='m'&&!(h>=5&&h<11))k='r';if(k==='e'&&!(h>=16&&h<22))k='r'}catch(_){}title=ADT[k];const L=ADH[k];const ix=Math.floor(Math.random()*L.length);const tx=L[ix];if(tx.length<=46){title=tx;body=ADT[k]}else{body=tx}img='./adh/'+k+'-'+ix+'.png'}
 if(d.k==='w'){const w=swWeek(await swGet('weekly'));title=w.title;body=w.body;en=!!w.en}
 await self.registration.showNotification(title,{body,tag:d.tag||'masroufati-reminder',icon:'./19-h512q.png',badge:'./18-h192q.png',dir:en?'ltr':'rtl',lang:en?'en':'ar',image:img||undefined,data:{url:d.url||'./index.html'}})})());});
 self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||'./index.html';

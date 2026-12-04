@@ -445,7 +445,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v333';
+const APP_V='v334';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
@@ -885,16 +885,17 @@ setTimeout(()=>{try{const q=new URLSearchParams(location.search).get('go');if(q&
 let pushHealAt=0;
 async function pushHeal(){try{
 if(!pushSupported())return;
-if(!supa){const s1=await sbReady();if(!s1)return}
 if(Notification.permission!=='granted')return;
 let off=false;try{off=localStorage.getItem(PUSHFLAG)==='0'}catch(_){}
 if(off)return;
+if(!supa){const s1=await sbReady();if(!s1)return}
 const wasOn=pushOn();
-const now=Date.now();if(now-pushHealAt<6e5)return;
-pushHealAt=now;
 let reg;try{reg=await swReady()}catch(e){pushLastErr=errTxt(e);pushHealAt=0;return}
-let sub=await reg.pushManager.getSubscription();let fresh=false;
+let sub=null;try{sub=await reg.pushManager.getSubscription()}catch(_){sub=null}
+if(sub){const now=Date.now();if(now-pushHealAt<12e4)return}
+let fresh=false;
 if(!sub){sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PK)});fresh=true}
+pushHealAt=Date.now();
 const j=sub.toJSON();
 const r=await supa.rpc('push_register',{p_token:dtok(),p_endpoint:sub.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
 if(r&&r.error)throw r.error;
@@ -902,8 +903,10 @@ try{localStorage.setItem(PUSHFLAG,'1')}catch(_){}
 pushSubOK=true;pushSwOK=true;
 if(fresh||!wasOn)syncPushReminders(true);
 }catch(e){pushHealAt=0;pushLastErr=errTxt(e)}}
-function syncBoot(){try{syncPushReminders(true)}catch(_){}pushHeal();pushStatus()}
-setTimeout(syncBoot,2500);document.addEventListener('visibilitychange',()=>{try{document.documentElement.classList.toggle('wxp',document.hidden)}catch(_){}if(!document.hidden){syncPushReminders(false);pushHeal();pushStatus()}});
+function pushHealLoop(){[600,3000,9000,25000].forEach(function(d){setTimeout(function(){if(pushSubOK!==true)pushHeal()},d)})}
+function syncBoot(){try{syncPushReminders(true)}catch(_){}pushHealLoop();pushStatus()}
+setTimeout(syncBoot,2500);document.addEventListener('visibilitychange',()=>{try{document.documentElement.classList.toggle('wxp',document.hidden)}catch(_){}if(!document.hidden){syncPushReminders(false);pushHealLoop();pushStatus()}});
+window.addEventListener('online',function(){try{pushHealLoop()}catch(_){}});
 document.addEventListener('click',function(){try{if(!pushSupported()||pushBusy)return;if(Notification.permission!=='default'||!pushOn())return;Notification.requestPermission().then(r=>{if(r==='granted'){pushHealAt=0;try{pushHeal()}catch(_){}try{pushStatus()}catch(_){}render()}}).catch(()=>{})}catch(_){}},{once:true});
 Object.assign(EN,{'إذن الإشعارات مقفول للتطبيق. إعدادات الموبايل لوحدها مش كافية، جرّب الخطوات دي بالترتيب:':'Notification permission is blocked for this app. Phone settings alone are not enough. Try these in order:','جوه التطبيق:':'Inside the app:','١. اقفل التطبيق من قائمة التطبيقات المفتوحة':'1. Close the app from the open-apps list','٢. افتحه تاني وروح للبروفايل ← الإشعارات':'2. Open it again and go to Profile > Notifications','٣. لو لسه مقفول: إعدادات الموبايل ← التطبيقات ← Masroufati ← الإشعارات، اقفلها وشغّلها تاني':'3. If still blocked: phone Settings > Apps > Masroufati > Notifications, turn it off and on again','٤. ارجع للتطبيق ودوس «حاول تاني»':'4. Come back to the app and tap Try again','٥. لو لسه: كروم ← الإعدادات ← إعدادات المواقع ← كل المواقع ← masroufati.github.io ← «إعادة ضبط الأذونات»، وده مش بيمسح بياناتك':'5. If still blocked: Chrome > Settings > Site settings > All sites > masroufati.github.io > Reset permissions (this does not delete your data)','الإذن تمام في كروم. بنسجل الجهاز من جديد…':'Permission is fine in Chrome. Registering this phone again…','الإذن في كروم تمام، بس الموبايل نفسه قافل إشعارات التطبيق. افتح إعدادات الموبايل > التطبيقات > مصروفاتي > الإشعارات وشغّلها.':"Chrome permission is fine, but the phone has this app's notifications off. Open phone Settings > Apps > Masroufati > Notifications and turn it on.",'من كروم:':'In Chrome:','١. افتح تطبيق كروم':'1. Open the Chrome app','٢. النقط التلاتة فوق يمين ← الإعدادات':'2. Three dots at top right, then Settings','٣. «إعدادات المواقع» (Site settings)':'3. Site settings','٤. «الإشعارات» (Notifications)':'4. Notifications','٥. لو masroufati.github.io في «مقفول»، افتحه واختار «سماح»':'5. If masroufati.github.io is under Blocked, open it and choose Allow','٦. ارجع هنا ودوس «حاول تاني»':'6. Come back here and tap Try again','حاول تاني':'Try again','افتح الموقع في كروم':'Open the site in Chrome','سجّل تاني':'Register again','لسه كروم رافض. اتبع الخطوات وبعدين دوس «حاول تاني».':'Chrome is still blocking. Follow the steps, then tap Try again.'});
 Object.assign(EN,{'التسجيل للإشعارات فشل:':'Notification registration failed:','السيرفر رفض التسجيل.':'The server refused the registration.','مشكلة في تشغيل التطبيق أوفلاين. اقفل التطبيق وافتحه تاني.':'Problem starting the offline part of the app. Close the app and open it again.'});

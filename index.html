@@ -441,7 +441,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v314';
+const APP_V='v315';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
@@ -822,8 +822,22 @@ const rows=S.debts.filter(d=>d.due&&d.paid<d.total).map(d=>({device_token:dtok()
 const r=await supa.rpc('push_set_reminders',{p_token:dtok(),p_rows:rows});if(r.error)throw r.error
 try{localStorage.setItem(PUSHSYNC,String(now));localStorage.removeItem('masroufati.syncErr')}catch(_){}}catch(e){try{localStorage.setItem('masroufati.syncErr',String((e&&e.message)||e).slice(0,80))}catch(_){}}}
 setTimeout(()=>{try{const q=new URLSearchParams(location.search).get('go');if(q&&registered()&&tabsList().some(t=>t[0]===q)){tab=q;render()}}catch(_){}},400);
-function syncBoot(){try{syncPushReminders(true)}catch(_){}}
-setTimeout(syncBoot,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPushReminders(false)});
+let pushHealAt=0;
+async function pushHeal(){try{
+if(!pushSupported()||!supa||!pushOn())return;
+if(Notification.permission!=='granted')return;
+const now=Date.now();if(now-pushHealAt<6e5)return;
+pushHealAt=now;
+const reg=await navigator.serviceWorker.ready;
+let sub=await reg.pushManager.getSubscription();let fresh=false;
+if(!sub){sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PK)});fresh=true}
+const j=sub.toJSON();
+const r=await supa.rpc('push_register',{p_token:dtok(),p_endpoint:sub.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+if(r&&r.error)throw r.error;
+if(fresh)syncPushReminders(true);
+}catch(e){pushHealAt=0}}
+function syncBoot(){try{syncPushReminders(true)}catch(_){}pushHeal()}
+setTimeout(syncBoot,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncPushReminders(false);pushHeal()}});
 Object.assign(EN,{'يوم التسجيل':'Day of the month'});
 Object.assign(EN,{'المهنة':'Occupation','طالب':'Student','طالبة':'Student','طالب/طالبة':'Student','موظف':'Employee','موظفة':'Employee','موظف/موظفة':'Employee','ربة منزل':'Homemaker','أخرى':'Other'});
 Object.assign(EN,{'يوم القبض':'Payday','الشهر الحالي:':'Current month:'});

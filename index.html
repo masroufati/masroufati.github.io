@@ -446,7 +446,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v345';
+const APP_V='v346';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
@@ -882,7 +882,8 @@ const now=Date.now();if(!force){const last=Number(localStorage.getItem(PUSHSYNC)
 const rows=S.debts.filter(d=>d.due&&d.paid<d.total).map(d=>({device_token:dtok(),debt_id:String(d.id),name:String(d.name||'').slice(0,120),installment:d.installment||0,due_day:Math.min(28,Math.max(1,Number(d.due)||0))}));if(S.dr&&S.dr.on){const c=schCfg('dr');rows.push({device_token:dtok(),debt_id:'ev:'+c.every+':'+c.from+':'+c.to,name:'',installment:0,due_day:1})}if(S.wk&&S.wk.on)rows.push({device_token:dtok(),debt_id:'week:18',name:'',installment:0,due_day:1});if(S.az&&S.az.on){const c=azCfg();rows.push({device_token:dtok(),debt_id:'zekr:'+c.every+':'+c.from+':'+c.to+':'+c.cap,name:'',installment:0,due_day:1})}
 const r=await supa.rpc('push_set_reminders',{p_token:dtok(),p_rows:rows});if(r.error)throw r.error
 try{localStorage.setItem(PUSHSYNC,String(now));localStorage.removeItem('masroufati.syncErr')}catch(_){}}catch(e){try{localStorage.setItem('masroufati.syncErr',String((e&&e.message)||e).slice(0,80))}catch(_){}}}
-setTimeout(()=>{try{const q=new URLSearchParams(location.search).get('go');if(q&&registered()&&tabsList().some(t=>t[0]===q)){tab=q;render()}}catch(_){}},400);
+setTimeout(()=>{try{function goAdd(q,add){if(!(q&&registered()&&tabsList().some(t=>t[0]===q)))return;tab=q;render();if(add){setTimeout(()=>{const e=document.getElementById('ea');if(e){e.scrollIntoView({block:'center'});try{e.focus()}catch(_){}}},250)}}
+const _qs=new URLSearchParams(location.search);goAdd(_qs.get('go'),_qs.get('add'));try{navigator.serviceWorker.addEventListener('message',ev=>{const d=ev.data||{};if(d.go)goAdd(d.go,d.add)})}catch(_){}}catch(_){}},400);
 let pushHealAt=0;
 async function pushHeal(){try{
 if(!pushSupported())return;

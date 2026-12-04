@@ -445,7 +445,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v331';
+const APP_V='v332';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
@@ -824,7 +824,10 @@ const PUSHFLAG='masroufati.pushOn.v1',PUSHSYNC='masroufati.pushSync.v1';
 const pushOn=()=>{try{return localStorage.getItem(PUSHFLAG)==='1'}catch(_){return false}};
 function b64u(b){const s=atob(b.replace(/-/g,'+').replace(/_/g,'/'));const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
 function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
-let pushBusy='',pushErr='';
+let pushBusy='',pushErr='',pushStage='',pushLastErr='';
+function errTxt(e){try{var n=(e&&e.name)||'Error',m=(e&&e.message)||String(e);return (n+': '+m).slice(0,110)}catch(_){return 'Error'}}
+function swReady(){return Promise.race([navigator.serviceWorker.ready,new Promise(function(_,rej){setTimeout(function(){rej(new Error('sw-timeout'))},9000)})]).catch(function(e){try{return navigator.serviceWorker.register('./sw.js').then(function(){return navigator.serviceWorker.ready})}catch(e2){throw e}})}
+function sbReady(){return new Promise(function(res){if(supa)return res(supa);var t=setInterval(function(){if(supa){clearInterval(t);res(supa)}},150);setTimeout(function(){clearInterval(t);res(supa||null)},10000)})}
 let pushSubOK=null,pushSwOK=null,pushSig='';
 function pushPermState(){try{return pushSupported()?Notification.permission:'unsupported'}catch(_){return 'unknown'}}
 const PERMK=['إذن الإشعارات مقفول للتطبيق. إعدادات الموبايل لوحدها مش كافية، جرّب الخطوات دي بالترتيب.','الإشعارات لسه مسموحش بيها. دوس «اسمح بالإشعارات» ووافق على الطلب اللي هيظهر.','الإذن تمام في كروم. بنسجل الجهاز من جديد…','الإذن في كروم تمام، بس الموبايل نفسه قافل إشعارات التطبيق. افتح إعدادات الموبايل > التطبيقات > مصروفاتي > الإشعارات وشغّلها.','الإشعارات مقفولة من المتصفح. افتحها من إعدادات الموقع الأول.','الإشعارات مقفولة. افتح إعدادات الموبايل > التطبيقات > مصروفاتي > الإشعارات واسمح بيها، وبعدين افتح التطبيق تاني.'];
@@ -837,7 +840,7 @@ let pushStatusSig='';
 async function pushStatus(){try{
 if(!pushSupported())return;
 const p=Notification.permission;
-try{const reg=await navigator.serviceWorker.ready;pushSwOK=true;const sb=await reg.pushManager.getSubscription();pushSubOK=!!sb}catch(_){pushSwOK=false;pushSubOK=false}
+try{const reg=await swReady();pushSwOK=true;const sb=await reg.pushManager.getSubscription();pushSubOK=!!sb}catch(_){pushSwOK=false;pushSubOK=false}
 if(p==='granted'){if(isPermMsg(pushErr))pushErr='';if(isPermMsg(dnMsg))dnMsg=''}
 const sig=p+'|'+pushSubOK+'|'+pushSwOK+'|'+pushOn();
 if(sig!==pushStatusSig){pushStatusSig=sig;if(tab==='profile')render()}
@@ -845,20 +848,22 @@ if(sig!==pushStatusSig){pushStatusSig=sig;if(tab==='profile')render()}
 async function pushAsk(){if(pushBusy)return;pushBusy='on';pushErr='';render();try{await pushEnable()}catch(_){pushErr=T('حصلت مشكلة. جرب تاني.')}pushBusy='';try{await pushStatus()}catch(_){}render()}
 async function pushEnable(){try{
 if(!pushSupported()){pushErr=T('المتصفح ده مش بيدعم الإشعارات. على أندرويد افتح التطبيق من كروم.');return}
-if(!supa){pushErr=T('مفيش نت. جرب تاني لما النت يشتغل.');return}
+pushStage='';pushLastErr='';
+if(!supa){pushStage='net';const s0=await sbReady();if(!s0){pushErr=T('مفيش نت. جرب تاني لما النت يشتغل.');return}pushStage=''}
 let p=Notification.permission;
 if(p==='default'){try{p=await Notification.requestPermission()}catch(_){}}
-if(p!=='granted')return;
-const reg=await navigator.serviceWorker.ready;
-let sub=await reg.pushManager.getSubscription();
-if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PK)});
+if(p!=='granted'){pushStage='perm';return}
+let reg;try{pushStage='sw';reg=await swReady()}catch(e){pushLastErr=errTxt(e);pushErr=T('مشكلة في تشغيل التطبيق أوفلاين. اقفل التطبيق وافتحه تاني.');return}
+let sub;try{pushStage='subscribe';sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PK)})}catch(e){pushLastErr=errTxt(e);pushErr=(e&&e.name==='NotAllowedError')?T(PERMK[3]):T('التسجيل للإشعارات فشل:');return}
 const j=sub.toJSON();
+pushStage='server';
 const r=await supa.rpc('push_register',{p_token:dtok(),p_endpoint:sub.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
-if(r.error)throw r.error;
+if(r&&r.error){pushLastErr=((r.error&&r.error.message)||JSON.stringify(r.error)).slice(0,110);pushErr=T('السيرفر رفض التسجيل.');return}
+pushStage='ok';
 try{localStorage.setItem(PUSHFLAG,'1')}catch(_){}
 pushSubOK=true;pushSwOK=true;
 syncPushReminders(true);
-render()}catch(e){const ne=(e&&e.name)||'';pushErr=ne==='NotAllowedError'?T(PERMK[3]):T('حصلت مشكلة. جرب تاني.')}}
+render()}catch(e){pushLastErr=errTxt(e);pushErr=T('حصلت مشكلة. جرب تاني.')}}
 function openInChrome(){const u='https://masroufati.github.io/?open=1';try{const w=window.open(u,'_blank');if(!w)location.href=u}catch(_){try{location.href=u}catch(__){}}}
 async function pushRetry(){if(pushBusy)return;pushBusy='on';pushErr='';render();try{
 if(!pushSupported()){pushErr=T('المتصفح ده مش بيدعم الإشعارات. على أندرويد افتح التطبيق من كروم.')}else{
@@ -879,14 +884,15 @@ try{localStorage.setItem(PUSHSYNC,String(now));localStorage.removeItem('masroufa
 setTimeout(()=>{try{const q=new URLSearchParams(location.search).get('go');if(q&&registered()&&tabsList().some(t=>t[0]===q)){tab=q;render()}}catch(_){}},400);
 let pushHealAt=0;
 async function pushHeal(){try{
-if(!pushSupported()||!supa)return;
+if(!pushSupported())return;
+if(!supa){const s1=await sbReady();if(!s1)return}
 if(Notification.permission!=='granted')return;
 let off=false;try{off=localStorage.getItem(PUSHFLAG)==='0'}catch(_){}
 if(off)return;
 const wasOn=pushOn();
 const now=Date.now();if(now-pushHealAt<6e5)return;
 pushHealAt=now;
-const reg=await navigator.serviceWorker.ready;
+let reg;try{reg=await swReady()}catch(e){pushLastErr=errTxt(e);pushHealAt=0;return}
 let sub=await reg.pushManager.getSubscription();let fresh=false;
 if(!sub){sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PK)});fresh=true}
 const j=sub.toJSON();
@@ -895,11 +901,12 @@ if(r&&r.error)throw r.error;
 try{localStorage.setItem(PUSHFLAG,'1')}catch(_){}
 pushSubOK=true;pushSwOK=true;
 if(fresh||!wasOn)syncPushReminders(true);
-}catch(e){pushHealAt=0}}
+}catch(e){pushHealAt=0;pushLastErr=errTxt(e)}}
 function syncBoot(){try{syncPushReminders(true)}catch(_){}pushHeal();pushStatus()}
 setTimeout(syncBoot,2500);document.addEventListener('visibilitychange',()=>{try{document.documentElement.classList.toggle('wxp',document.hidden)}catch(_){}if(!document.hidden){syncPushReminders(false);pushHeal();pushStatus()}});
 document.addEventListener('click',function(){try{if(!pushSupported()||pushBusy)return;if(Notification.permission!=='default'||!pushOn())return;Notification.requestPermission().then(r=>{if(r==='granted'){pushHealAt=0;try{pushHeal()}catch(_){}try{pushStatus()}catch(_){}render()}}).catch(()=>{})}catch(_){}},{once:true});
 Object.assign(EN,{'إذن الإشعارات مقفول للتطبيق. إعدادات الموبايل لوحدها مش كافية، جرّب الخطوات دي بالترتيب:':'Notification permission is blocked for this app. Phone settings alone are not enough. Try these in order:','جوه التطبيق:':'Inside the app:','١. اقفل التطبيق من قائمة التطبيقات المفتوحة':'1. Close the app from the open-apps list','٢. افتحه تاني وروح للبروفايل ← الإشعارات':'2. Open it again and go to Profile > Notifications','٣. لو لسه مقفول: إعدادات الموبايل ← التطبيقات ← Masroufati ← الإشعارات، اقفلها وشغّلها تاني':'3. If still blocked: phone Settings > Apps > Masroufati > Notifications, turn it off and on again','٤. ارجع للتطبيق ودوس «حاول تاني»':'4. Come back to the app and tap Try again','٥. لو لسه: كروم ← الإعدادات ← إعدادات المواقع ← كل المواقع ← masroufati.github.io ← «إعادة ضبط الأذونات»، وده مش بيمسح بياناتك':'5. If still blocked: Chrome > Settings > Site settings > All sites > masroufati.github.io > Reset permissions (this does not delete your data)','الإذن تمام في كروم. بنسجل الجهاز من جديد…':'Permission is fine in Chrome. Registering this phone again…','الإذن في كروم تمام، بس الموبايل نفسه قافل إشعارات التطبيق. افتح إعدادات الموبايل > التطبيقات > مصروفاتي > الإشعارات وشغّلها.':"Chrome permission is fine, but the phone has this app's notifications off. Open phone Settings > Apps > Masroufati > Notifications and turn it on.",'من كروم:':'In Chrome:','١. افتح تطبيق كروم':'1. Open the Chrome app','٢. النقط التلاتة فوق يمين ← الإعدادات':'2. Three dots at top right, then Settings','٣. «إعدادات المواقع» (Site settings)':'3. Site settings','٤. «الإشعارات» (Notifications)':'4. Notifications','٥. لو masroufati.github.io في «مقفول»، افتحه واختار «سماح»':'5. If masroufati.github.io is under Blocked, open it and choose Allow','٦. ارجع هنا ودوس «حاول تاني»':'6. Come back here and tap Try again','حاول تاني':'Try again','افتح الموقع في كروم':'Open the site in Chrome','سجّل تاني':'Register again','لسه كروم رافض. اتبع الخطوات وبعدين دوس «حاول تاني».':'Chrome is still blocking. Follow the steps, then tap Try again.'});
+Object.assign(EN,{'التسجيل للإشعارات فشل:':'Notification registration failed:','السيرفر رفض التسجيل.':'The server refused the registration.','مشكلة في تشغيل التطبيق أوفلاين. اقفل التطبيق وافتحه تاني.':'Problem starting the offline part of the app. Close the app and open it again.'});
 Object.assign(EN,{'يوم التسجيل':'Day of the month'});
 Object.assign(EN,{'المهنة':'Occupation','طالب':'Student','طالبة':'Student','طالب/طالبة':'Student','موظف':'Employee','موظفة':'Employee','موظف/موظفة':'Employee','ربة منزل':'Homemaker','أخرى':'Other'});
 Object.assign(EN,{'يوم القبض':'Payday','الشهر الحالي:':'Current month:'});
@@ -941,7 +948,7 @@ else if(perm==='denied'){const inApp=appMode();const steps=inApp
 ask=`<div class="mini" style="margin-top:8px;line-height:1.95">${T(inApp?'جوه التطبيق:':'من كروم:')}<br>${steps}</div><button type="button" class="b" style="width:100%;margin-top:8px" onclick="pushRetry()">${T('حاول تاني')}</button>${inApp?'':`<button type="button" class="b" style="width:100%;margin-top:8px;background:transparent;border:1px solid rgba(128,140,135,.5)" onclick="openInChrome()">${T('افتح الموقع في كروم')}</button>`}`;}
 else if(perm==='granted'&&pushSubOK===false)ask=`<button type="button" class="b" style="width:100%;margin-top:8px" onclick="pushRetry()">${T('سجّل تاني')}</button>`;
 }
-const diag=`<div class="mini" dir="ltr" style="margin-top:9px;font-size:10.5px;opacity:.55;letter-spacing:.2px">perm: ${perm}${perm==='denied'?' (browser)':''} · sub: ${pushSubOK===null?'?':(pushSubOK?'yes':'no')} · sw: ${pushSwOK===null?'?':(pushSwOK?'ok':'no')} · host: ${location.host} · app: ${appMode()?'yes':'no'}</div>`;
+const diag=`<div class="mini" dir="ltr" style="margin-top:9px;font-size:10.5px;opacity:.55;letter-spacing:.2px">perm: ${perm}${perm==='denied'?' (browser)':''} · sub: ${pushSubOK===null?'?':(pushSubOK?'yes':'no')} · sw: ${pushSwOK===null?'?':(pushSwOK?'ok':'no')} · host: ${location.host} · app: ${appMode()?'yes':'no'}${pushStage?' · stage: '+pushStage:''}${pushLastErr?' · err: '+esc(pushLastErr):''}</div>`;
 return `<div class="card"><h2 style="-webkit-user-select:none;user-select:none" onpointerdown="diagHold(1)" onpointerup="diagHold(0)" onpointercancel="diagHold(0)" onpointerleave="diagHold(0)">${T('الإشعارات')} 🔔</h2>
 <div class="mini" style="margin:-4px 0 8px">${T('التطبيق يفتكرك بالقسط: تنبيه قبل الميعاد بيوم، وتنبيه يوم الميعاد نفسه.')}</div>
 ${sup?ntRow('pushToggle()','🔔',T('الإشعارات'),pushBusy?T(pushBusy==='on'?'جاري التفعيل…':'جاري الإيقاف…'):T('تنبيه قبل الميعاد بيوم، وتنبيه يوم الميعاد'),on):`<div class="mini">${T('المتصفح ده مش بيدعم الإشعارات. على أندرويد افتح التطبيق من كروم.')}</div>`}

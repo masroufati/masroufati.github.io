@@ -445,7 +445,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v326';
+const APP_V='v327';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
@@ -628,7 +628,7 @@ function wxBar(){
  var top=document.querySelector('.top'); if(!top)return;
  var b=document.getElementById('wxb');
  if(!wxOn()){if(b)b.classList.remove('on');return}
- if(!b){b=document.createElement('div');b.id='wxb';b.innerHTML='<i class="wxsky"></i><i class="wxg"></i><i class="wxc c1"></i><i class="wxc c2"></i><i class="wxc c3"></i><i class="wxcld"></i><i class="wxr"></i><i class="wxs"></i>';var rl=b.querySelector('.wxr');if(rl){for(var di=0;di<16;di++){var db=document.createElement('b');db.style.setProperty('--x',(41+di*1.35+(di%3)*.45).toFixed(1)+'%');db.style.setProperty('--dl',((di*.21)%2).toFixed(2)+'s');db.style.setProperty('--du',(1+(di%4)*.2).toFixed(2)+'s');db.style.setProperty('--h',(9+(di%4)*3)+'px');db.style.setProperty('--drop','rgba(230,245,255,'+(0.6+(di%3)*0.15).toFixed(2)+')');rl.appendChild(db)}}top.insertBefore(b,top.firstChild)}
+ if(!b){b=document.createElement('div');b.id='wxb';b.innerHTML='<i class="wxsky"></i><i class="wxg"></i><i class="wxc c1"></i><i class="wxc c2"></i><i class="wxc c3"></i><i class="wxcld"></i><i class="wxr"></i><i class="wxs"></i>';var rl=b.querySelector('.wxr');if(rl){for(var di=0;di<14;di++){var db=document.createElement('b');db.style.setProperty('--x',(44+di*1.2+(di%3)*.4).toFixed(1)+'%');db.style.setProperty('--dl',((di*.21)%2).toFixed(2)+'s');db.style.setProperty('--du',(1+(di%4)*.2).toFixed(2)+'s');db.style.setProperty('--h',(9+(di%4)*3)+'px');db.style.setProperty('--drop','rgba(230,245,255,'+(0.6+(di%3)*0.15).toFixed(2)+')');rl.appendChild(db)}}top.insertBefore(b,top.firstChild)}
  var c=wxCache();
  b.setAttribute('data-k',c?wxSkyKey(c.c,c.d):'none');
  b.classList.add('on');

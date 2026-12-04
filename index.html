@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<style id="appshell-fix">html,body{overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}.sch{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px;margin:0 2px 10px}.sch label{display:flex;flex-direction:column;gap:3px;min-width:0}.sch span{font-size:11px;color:var(--ink2)}.sch select{font-size:13px;padding:6px 8px;padding-inline-end:22px;border-radius:10px;background-size:9px;text-overflow:clip}
+<style id="appshell-fix">html,body{overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}.sch{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px;margin:0 2px 10px}.sch label{display:flex;flex-direction:column;gap:3px;min-width:0}.sch span{font-size:11px;color:var(--ink2)}.sch select{font-size:13px;padding:5px 8px;padding-inline-end:10px;padding-left:26px;border-radius:12px;background-size:9px;background-position:left 8px center;text-overflow:clip}
 .card.coll{padding:10px 14px;margin:8px 0;border-radius:14px}.card.coll .chead h2{font-size:15.5px;line-height:1.3}.card.coll .car{font-size:12px}.card.coll.open .cbody{margin-top:8px}
 input[type=range]{touch-action:pan-y}
-.dform{padding:12px 14px;margin:8px 0}.dform h2{font-size:16px;margin:0 0 4px}.dform label{font-size:12px;margin:6px 0 2px}.dform input,.dform select{font-size:14px;line-height:1.2;height:36px;padding:6px 10px;border-radius:10px}.dform .grid{gap:8px}.dform>.b{padding:9px 14px;font-size:14px;margin-top:8px}
+.dform{padding:12px 14px;margin:8px 0}.dform h2{font-size:16px;margin:0 0 4px}.dform label{font-size:12px;margin:6px 0 2px}.dform input,.dform select{font-size:14px;line-height:1.2;height:34px;padding:5px 12px;border-radius:12px}.dform .grid{gap:8px}.dform>.b{padding:9px 14px;font-size:14px;margin-top:8px}
 </style>
 <title>Masroufati</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -50,9 +50,11 @@ main{max-width:640px;margin:0 auto;padding:12px 14px 90px}
 .card{background:#fffaf0;border:1px solid #e6d9c3;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 14px rgba(31,41,51,.06)}.hero{background:linear-gradient(135deg,#0f766e,#2a9087);color:#fff;border:0}.hero small{color:#d5efeb!important}.hero .big{font-size:30px;font-weight:700;line-height:1.3}.hero .sum b{color:#fff!important}.hero .r{color:#ffd9d4!important}.mini{font-size:13px;color:var(--ink2)}.plan b{color:var(--teal)}.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 h2{font-size:18px;margin:4px 0 10px}h3{font-size:15px;margin:16px 0 6px}
 label{display:block;font-size:13px;color:var(--ink2);margin:8px 0 3px}
-input,textarea,select{width:100%;font:inherit;font-size:14px;line-height:1.25;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select{min-height:36px}
-select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat left 14px center;padding-inline-end:12px;padding-left:34px}html[dir=ltr] select{background-position:right 14px center;padding-left:12px;padding-right:34px}
+input,textarea,select{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.25;padding:5px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select{height:34px;min-height:34px}
+select{width:fit-content;max-width:100%;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat left 11px center;padding-inline-end:10px;padding-left:30px}html[dir=ltr] select{background-position:right 11px center;padding-left:12px;padding-right:30px}
+input[inputmode=numeric]:not(.pinf):not([type=password]),input[inputmode=decimal]{width:132px;max-width:100%}
+.sch select{width:100%}
 .coll .chead{display:flex;align-items:center;justify-content:space-between;cursor:pointer;-webkit-tap-highlight-color:transparent}.coll .chead h2{margin:0}.coll .car{color:var(--ink2);font-size:14px;transition:transform .2s}.coll.open .car{transform:rotate(180deg)}.coll .cbody{display:none;margin-top:10px}.coll.open .cbody{display:block}.sec{border:1px solid var(--line);border-radius:12px;margin:0 0 8px;padding:0 12px;background:var(--bg)}.sec .shead{display:flex;align-items:center;justify-content:space-between;min-height:42px;font-weight:800;color:var(--teal);cursor:pointer;-webkit-tap-highlight-color:transparent}.sec .car{color:var(--ink2);font-size:13px;transition:transform .2s}.coll.open .sec .car{transform:none}.coll.open .sec.open .car{transform:rotate(180deg)}.sec .sbody{display:none;padding:0 0 12px}.sec.open .sbody{display:block}.sec .sec .sbody{display:none}.sec .sec.open>.sbody{display:block}.sec .sec{background:var(--card)}.coll.open .sec .sec .car{transform:none}.coll.open .sec .sec.open>.shead .car{transform:rotate(180deg)}
 html.glass .card.hero{background:linear-gradient(135deg,rgba(15,118,110,.92),rgba(42,144,135,.9))!important}
 .note{transition:color .2s}html.bgd .note{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.7)}html.bgd.glass .card{background:rgba(14,20,24,max(0,var(--ga,.5)))!important;border-color:rgba(255,255,255,.16)!important;--ink:#f3f6f7;--ink2:#d3dce0;--line:rgba(255,255,255,.22);color:#f3f6f7}html.bgd.glass .card{--inp:rgba(0,0,0,.38)}html.bgd.glass #fpk{--card:#141a1e;--bg:#0e1418;background:#141a1e!important;border-color:rgba(255,255,255,.22)!important}html.bgd.glass .ntrow{background:rgba(255,255,255,.08)}html.bgd.glass .ntrow .nic{background:rgba(255,255,255,.16)}html.bgd.glass .card input,html.bgd.glass .card select,html.bgd.glass .card textarea{background-color:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.22)}html.bgd.glass .card .hero,html.bgd.glass .hero{color:#fff}
@@ -182,10 +184,6 @@ input.pinf{width:9.5ch;min-width:120px;text-align:center;letter-spacing:.3em;pad
 .dg{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-size:13px;margin-top:3px}.dg span{color:var(--ink2)}.dg b{font-size:15px;color:var(--ink)!important}.dg.tot{border-top:1px solid var(--line);padding-top:4px;margin-top:5px}.dg.tot span{color:var(--ink);font-weight:600}.dg.tot b{font-size:17px}
 </style>
 <script async src="./supabase.min.js" onload="window.__sbReady=1;try{if(window.sbInit)window.sbInit()}catch(e){}"></script>
-<style id="compact-num">
-/* amount / number fields: smaller and tighter than the rest of the form */
-input[inputmode=numeric]:not(.pinf):not([type=password]),input[inputmode=decimal]{min-height:32px!important;height:32px;padding:4px 9px!important;font-size:13.5px;border-radius:9px;line-height:1.2}
-</style>
 </head>
 <body>
 <div class="top"><div style="display:flex;align-items:flex-start;gap:10px"><span class="topav" id="topav" style="margin-top:1px"></span><div><h1 id="toph">Masroufati</h1><div class="mini" id="clk"></div></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><div class="mini" id="topname" style="font-weight:700;color:var(--teal)"></div><div style="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:3px 6px"><span id="wx" class="wxi"></span><small id="topfact"></small><button class="b g" id="hmb" onclick="toggleHide()" style="border:1px solid var(--line);border-radius:8px;padding:3px 7px;line-height:0;display:inline-flex;align-items:center"></button><button class="b g" id="lng" style="border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-weight:700" onclick="toggleLang()">EN</button></div></div></div>
@@ -454,7 +452,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v357';
+const APP_V='v358';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});

@@ -118,6 +118,8 @@ html[data-t=dark] .ntrow .nic{background:#22303a}
 .stamp{display:flex;flex-direction:column;align-items:center;gap:5px;margin:32px 0 14px;color:#8a7226}.stamp img{width:100px;height:auto;display:block;opacity:1}.stamp span{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:15px;letter-spacing:2.5px}.topmono svg{width:38px;height:25px;display:block}.foot{text-align:center;color:var(--ink2);font-size:13px;margin:22px 0}
 .nsd{display:flex;justify-content:center;margin:14px 0 2px}.nsd-row{position:relative;display:flex;gap:10px}.nsd-row::before{content:"";position:absolute;top:13px;left:13px;right:13px;height:2px;border-radius:2px;background:var(--line);opacity:.9}.nsd-c{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:5px;width:26px}.nsd-d{width:26px;height:26px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--card);border:1.5px solid var(--line);color:var(--ink2)}.nsd-d svg{width:13px;height:13px;display:block}.nsd-d[data-k=n]{border-style:dashed;opacity:.55}.nsd-d[data-k=n]::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--line)}.nsd-d[data-k=p]{border-color:rgba(15,118,110,.26);background:rgba(15,118,110,.05)}.nsd-d[data-k=p]::after{content:"";width:5px;height:5px;border-radius:50%;background:rgba(15,118,110,.35)}.nsd-d[data-k=x]{border-color:rgba(179,38,30,.3);background:rgba(179,38,30,.06);color:#c0392b}.nsd-d[data-r="1"]{border-color:transparent;background:linear-gradient(160deg,#1aa897,#0f766e);color:#fff;box-shadow:0 1px 4px rgba(15,118,110,.3)}.nsd[data-ok="0"] .nsd-d[data-r="1"]{background:linear-gradient(160deg,#a8c8c3,#7fa9a3);box-shadow:none}.nsd-d[data-td="1"][data-k="x"]{box-shadow:0 0 0 4px rgba(179,38,30,.2)}.nsd-d[data-td="1"][data-r="1"]{background:linear-gradient(160deg,#23b7a3,#12857a)}@keyframes nsdp{0%,100%{box-shadow:0 0 0 4px rgba(15,118,110,.34),0 1px 5px rgba(15,118,110,.35)}50%{box-shadow:0 0 0 8px rgba(15,118,110,.10),0 1px 5px rgba(15,118,110,.35)}}.nsd-d[data-td="1"][data-r="1"]{animation:nsdp 2.8s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.nsd-d{animation:none!important}}
 .avatar{width:112px;height:112px;border-radius:50%;overflow:hidden;margin:2px auto 10px;border:1px solid rgba(127,127,127,.28);box-shadow:none;background:#eef6f5;display:flex;align-items:center;justify-content:center}.avatar img{width:100%;height:100%;object-fit:cover}.phead{position:relative;margin:-22px -16px 12px;padding:16px 16px 18px;border-radius:14px 14px 0 0;background:linear-gradient(135deg,#0f766e,#7fb8b0 60%,#e6c76a);background-size:cover;background-position:center;color:#fff;min-height:290px;overflow:hidden;text-shadow:0 1px 4px rgba(0,0,0,.55)}.phead::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.05) 35%,rgba(0,0,0,.55));pointer-events:none}.phead>*{position:relative}.phead .mini{color:#fff!important;font-size:15px;line-height:1.55}.phead .gld{color:#ffe08a!important}.cover{position:absolute;top:0;left:0;right:0;height:0}.camb{position:absolute;width:32px;height:32px;border-radius:50%;background:rgba(31,41,51,.62);display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0;cursor:pointer}.phead>.camb{position:absolute;top:10px;left:10px}.avwrap{position:relative;width:148px;margin:30px auto 12px}.avwrap .avatar{margin:0}.avwrap .avatar{width:148px;height:148px}.avwrap .camb{bottom:6px;right:6px;width:34px;height:34px}.wxi{display:none;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--ink2);line-height:1;padding:2px 6px 2px 5px;border-radius:999px;background:rgba(127,127,127,.16)}
+.wxi.wxw{opacity:.6}
+.wxi.wxw svg *{animation:none!important}
 .wxi svg{width:16px;height:16px;display:block}
 @keyframes wxSun{0%,100%{transform:rotate(0deg) scale(1)}50%{transform:rotate(14deg) scale(1.07)}}
 @keyframes wxDrift{0%{transform:translateX(-1.6px)}100%{transform:translateX(1.6px)}}
@@ -441,7 +443,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v318';
+const APP_V='v319';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
@@ -588,7 +590,7 @@ function bgLum(img){if(!img||img.indexOf('data:')!==0)return 1;if(BGL.k===img.le
 function applyBg(){bgMigrate();bgMigrate4();bgMigrate5();bgMigrate6();document.documentElement.classList.toggle('glass',glassOn());document.documentElement.style.setProperty('--ga',glA(glassLvl()));applyBars();let img=null;try{img=localStorage.getItem(BGK)}catch(_){}let d=document.getElementById('bgl');const dk0=document.documentElement.getAttribute('data-t')==='dark';document.documentElement.classList.toggle('bgd',!!img&&!dk0&&((img.indexOf('preset:')===0?(BGPL[+img.slice(7)]??1):bgLum(img))*(1-bgDim()/100)+.96*bgDim()/100)<.5);if(!img){if(d)d.remove();return}if(!d){d=document.createElement('div');d.id='bgl';d.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none;background-size:cover;background-position:center';document.body.insertBefore(d,document.body.firstChild)}const dark=document.documentElement.getAttribute('data-t')==='dark',pr=img.indexOf('preset:')===0,ov=dark?`rgba(15,20,22,${(bgDim()/100+.2).toFixed(2)})`:`rgba(246,250,249,${(bgDim()/100).toFixed(2)})`,bg=pr?BGP[+img.slice(7)]||'none':`url("${img}")`;d.style.backgroundSize='cover';d.style.backgroundImage=`linear-gradient(${ov},${ov}),${bg}`}
 
 var WXK='masroufati.wx.v1',WXC='masroufati.wxc.v1';
-function wxOn(){try{return localStorage.getItem(WXK)==='1'}catch(_){return false}}
+function wxOn(){try{return localStorage.getItem(WXK)!=='0'}catch(_){return true}}
 function wxCache(){try{var v=JSON.parse(localStorage.getItem(WXC)||'null');return v&&typeof v.t==='number'?v:null}catch(_){return null}}
 function wxSet(v){try{localStorage.setItem(WXC,JSON.stringify(v))}catch(_){}}
 function toggleWx(){wxToggle()}
@@ -603,6 +605,7 @@ function wxIcon(c,d){
  var snow='<g class="wxr" stroke="#8fb8d6" stroke-width="1.5"><path d="M9 19.6v2.2M8 20.2l2 1M10 20.2l-2 1M15 19.6v2.2M14 20.2l2 1M16 20.2l-2 1"/></g>';
  var fog='<g class="wxf" stroke="#a9bcc7" stroke-width="1.8"><path d="M4.4 18.6h11.4M7.2 21.4h11"/></g>';
  var bolt='<path d="M13.4 18.2l-2.6 3.4h2.1l-.7 2.2 2.9-3.7h-2.2z" fill="#e9b93a" stroke="none"/>';
+ if(c===-1) return S+cloud+'</svg>';
  if(c===0) return S+(d?sun:moon)+'</svg>';
  if(c===1||c===2) return S+'<g class="wxs" style="opacity:.9"><circle cx="9.2" cy="9.2" r="3.4" fill="#f0a92c" stroke="none"/></g>'+cloud+'</svg>';
  if(c===3) return S+cloud+'</svg>';
@@ -617,15 +620,25 @@ function wxLabel(c){
  if(c>=71&&c<=77)return 'تلج'; if(c>=80&&c<=82)return 'مطر متقطع'; if(c>=95)return 'عواصف';
  return 'غيوم';
 }
+var wxTried=0;
 function wxRender(){
  var el=document.getElementById('wx'); if(!el)return;
  if(!wxOn()){el.style.display='none';el.innerHTML='';return}
- var c=wxCache(); if(!c){el.style.display='none';if(navigator.onLine)wxUpdate();return}
  el.style.display='inline-flex';
+ var c=wxCache();
+ if(!c){
+  el.classList.add('wxw');
+  el.innerHTML=wxIcon(-1,1)+'<span>—°</span>';
+  el.title=T('بنجيب حالة الجو…');
+  el.setAttribute('aria-label',T('بنجيب حالة الجو…'));
+  if(navigator.onLine&&Date.now()-wxTried>120000){wxTried=Date.now();wxUpdate()}
+  return;
+ }
+ el.classList.remove('wxw');
  el.innerHTML=wxIcon(c.c,c.d)+'<span>'+Math.round(c.t)+'°</span>';
  el.title=T(wxLabel(c.c));
  el.setAttribute('aria-label',T(wxLabel(c.c))+' '+Math.round(c.t)+'°');
- if(navigator.onLine&&(Date.now()-c.ts)>600000)wxUpdate();
+ if(navigator.onLine&&(Date.now()-c.ts)>600000){if(Date.now()-wxTried>120000)wxTried=Date.now();wxUpdate()}
 }
 var wxBusy=false;
 function wxUpdate(){
@@ -654,7 +667,7 @@ function wxUpdate(){
  } else ip();
 }
 window.addEventListener('online',function(){try{wxUpdate()}catch(_){}});
-Object.assign(EN,{"الإشعارات مقفولة. افتح إعدادات الموبايل > التطبيقات > مصروفاتي > الإشعارات واسمح بيها، وبعدين افتح التطبيق تاني.":"Notifications are blocked. Open phone Settings > Apps > Masroufati > Notifications and allow them, then open the app again.","الإشعارات لسه مسموحش بيها. دوس «اسمح بالإشعارات» ووافق على الطلب اللي هيظهر.":"Notifications are not allowed yet. Tap \"Allow notifications\" and accept the prompt.","اسمح بالإشعارات":"Allow notifications","صحو":"Clear","صحو غالباً":"Mostly clear","غيوم متفرقة":"Partly cloudy","غيوم":"Cloudy","شبورة":"Fog","رذاذ":"Drizzle","مطر":"Rain","تلج":"Snow","مطر متقطع":"Showers","عواصف":"Thunderstorms","الطقس في الشريط العلوي":"Weather in the top bar","لو شغّلته، بتظهر أيقونة صغيرة جنب «فاضل» في الشريط اللي فوق: شكل الجو ودرجة الحرارة في مكانك، والشكل بيتحرك على حسب الجو (شمس، سحاب، مطر، شبورة). التطبيق بياخد موقعك التقريبي لوحده كل ما تفتحه، مش محتاج تكتب مدينة. لو رفضت إذن الموقع، بيستعمل تقدير تقريبي من الشبكة. الإحداثيات دي بتتبعت لخدمة طقس مجانية على النت (Open-Meteo) عشان ترجّع درجة الحرارة، ومفيش حاجة تانية بتتبعت معاها. لو النت قطع، بتفضل آخر قراءة ظاهرة.":"Turn it on and a small icon appears next to \"Left\" in the top bar: the weather and temperature where you are, and the shape moves with the weather (sun, cloud, rain, fog). The app takes your approximate location by itself every time you open it, so you do not type a city. If you refuse the location permission, it uses a rough estimate from the network. Those coordinates go to a free weather service on the internet (Open-Meteo) to get the temperature, and nothing else is sent with them. If the internet is off, the last reading stays visible.","ولو شغّلت «الطقس في الشريط العلوي»، التطبيق بياخد موقعك التقريبي (إحداثيات) ويبعته لخدمة طقس مجانية على النت عشان يجيب درجة الحرارة.":"If you turn on \"Weather in the top bar\", the app takes your approximate location (coordinates) and sends it to a free weather service on the internet to get the temperature."});
+Object.assign(EN,{"الإشعارات مقفولة. افتح إعدادات الموبايل > التطبيقات > مصروفاتي > الإشعارات واسمح بيها، وبعدين افتح التطبيق تاني.":"Notifications are blocked. Open phone Settings > Apps > Masroufati > Notifications and allow them, then open the app again.","الإشعارات لسه مسموحش بيها. دوس «اسمح بالإشعارات» ووافق على الطلب اللي هيظهر.":"Notifications are not allowed yet. Tap \"Allow notifications\" and accept the prompt.","اسمح بالإشعارات":"Allow notifications","بنجيب حالة الجو…":"Getting the weather…","صحو":"Clear","صحو غالباً":"Mostly clear","غيوم متفرقة":"Partly cloudy","غيوم":"Cloudy","شبورة":"Fog","رذاذ":"Drizzle","مطر":"Rain","تلج":"Snow","مطر متقطع":"Showers","عواصف":"Thunderstorms","الطقس في الشريط العلوي":"Weather in the top bar","لو شغّلته، بتظهر أيقونة صغيرة جنب «فاضل» في الشريط اللي فوق: شكل الجو ودرجة الحرارة في مكانك، والشكل بيتحرك على حسب الجو (شمس، سحاب، مطر، شبورة). التطبيق بياخد موقعك التقريبي لوحده كل ما تفتحه، مش محتاج تكتب مدينة. لو رفضت إذن الموقع، بيستعمل تقدير تقريبي من الشبكة. الإحداثيات دي بتتبعت لخدمة طقس مجانية على النت (Open-Meteo) عشان ترجّع درجة الحرارة، ومفيش حاجة تانية بتتبعت معاها. لو النت قطع، بتفضل آخر قراءة ظاهرة.":"Turn it on and a small icon appears next to \"Left\" in the top bar: the weather and temperature where you are, and the shape moves with the weather (sun, cloud, rain, fog). The app takes your approximate location by itself every time you open it, so you do not type a city. If you refuse the location permission, it uses a rough estimate from the network. Those coordinates go to a free weather service on the internet (Open-Meteo) to get the temperature, and nothing else is sent with them. If the internet is off, the last reading stays visible.","ولو شغّلت «الطقس في الشريط العلوي»، التطبيق بياخد موقعك التقريبي (إحداثيات) ويبعته لخدمة طقس مجانية على النت عشان يجيب درجة الحرارة.":"If you turn on \"Weather in the top bar\", the app takes your approximate location (coordinates) and sends it to a free weather service on the internet to get the temperature."});
 function pickBgPreset(i){try{localStorage.setItem(BGK,'preset:'+i)}catch(_){}applyBg();render()}
 function setBg(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{localStorage.setItem(BGK,c.toDataURL('image/jpeg',.72))}catch(e){alert(T('مش قادر أحفظ على الموبايل. تأكد إن التخزين مش ممتلي.'));return}applyBg();render()};im.src=r.result};r.readAsDataURL(f)}
 function clearBg(){try{localStorage.removeItem(BGK)}catch(_){}applyBg();render()}

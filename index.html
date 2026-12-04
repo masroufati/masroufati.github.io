@@ -74,6 +74,7 @@ html.bgd.glass .curmenu{background:#141a1e;border-color:rgba(255,255,255,.22)}ht
 html.bgd.glass .curb,html.bgd.glass button.b.s{background:rgba(255,255,255,.12)!important;color:#7fe6da!important}
 html.bgd.glass .fpb:not(.on){background:rgba(255,255,255,.1);color:#d3dce0}
 html.bgd .top{background:rgba(14,20,24,.58);--ink:#f3f6f7;--ink2:#d3dce0;--line:rgba(255,255,255,.28);--teal:#5fd3c6;border-bottom-color:rgba(255,255,255,.14)}html.bgd .top .b.g{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)!important}html.bgd .top .mini{color:#e6ebee}
+html.bgd:not(.glass) .top{background:rgba(14,20,24,.94)}html.bgd:not(.glass) .tabs{background:rgba(14,20,24,.95)}
 html.glass .card{background:rgba(255,250,240,max(0,var(--ga,.5)))!important;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-color:rgba(255,255,255,.45)!important}html.glass[data-t=dark] .card{background:rgba(20,26,30,max(0,var(--ga,.5)))!important;border-color:rgba(255,255,255,.12)!important}
 input:focus,select:focus{outline:2px solid var(--teal);border-color:transparent}
 .grid{display:grid;gap:0 10px;grid-template-columns:1fr 1fr}.grid .full{grid-column:1/-1}
@@ -428,7 +429,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v299';
+const APP_V='v300';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(_){}try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<style id="appshell-fix">html,body{overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}.sch{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;margin:2px 2px 10px}.sch label{display:flex;flex-direction:column;gap:4px;min-width:0}.sch span{font-size:12px;color:var(--ink2)}.sch select{font-size:14px;padding:9px 8px;padding-inline-end:24px;background-position:right 8px center}
+<style id="appshell-fix">html,body{overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}.sch{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin:0 2px 10px}.sch label{display:flex;flex-direction:column;gap:3px;min-width:0}.sch span{font-size:11px;color:var(--ink2)}.sch select{font-size:13px;padding:6px 24px;border-radius:10px;background-size:9px;text-overflow:ellipsis}
 </style>
 <title>Masroufati</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -446,7 +446,7 @@ ${pinCard()}${coll('ft',featCard())}${coll('n',notifCard())}${coll('t',themeCard
 <div class="mini">${T('احذف حسابك وكل بياناتك نهائياً من الموبايل.')}</div>
 <button class="b g" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="deleteAccount(this)">⚠️ ${T('احذف حسابي نهائياً')}</button>
 </div>`)}${contactCard()}${verCard()}`}
-const APP_V='v341';
+const APP_V='v342';
 function verCard(){return `<div style="text-align:center;margin:0 0 22px"><div class="mini onbg" dir="ltr" style="opacity:.75;font-size:11px;user-select:none;-webkit-user-select:none" onclick="verTap()">Masroufati ${APP_V}</div><button type="button" class="onbg onbgb" onclick="refreshApp(this)" style="margin-top:6px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font:inherit;font-size:12px;cursor:pointer;width:auto">${T('تحديث التطبيق')}</button></div>`}
 async function refreshApp(b){b.disabled=true;b.textContent='...';try{const k=await caches.keys();for(const x of k)await caches.delete(x)}catch(_){}try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}}catch(_){}location.replace(location.pathname+'?u='+Date.now())}
 Object.assign(EN,{'تحديث التطبيق':'Update app'});
